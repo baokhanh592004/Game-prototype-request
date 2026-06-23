@@ -179,3 +179,86 @@
     line-height: 1.5;
   }
 }
+
+/* ==========================================
+   RETRO GAME ANIMATION KEYFRAMES & UTILITIES
+   ========================================== */
+
+
+@keyframes float-up-particle {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-90px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-warning {
+  0%, 100% {
+    background-color: rgba(239, 68, 68, 0.2);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    background-color: rgba(239, 68, 68, 0.8);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.9);
+    border-color: rgba(254, 226, 226, 0.9);
+  }
+}
+
+@keyframes float-item {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+
+.animate-float-particle {
+  animation: float-up-particle 1.2s forwards ease-out;
+}
+
+.animate-pulse-warning {
+  animation: pulse-warning 0.8s infinite;
+}
+
+.animate-float-item {
+  animation: float-item 1.5s infinite ease-in-out;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s forwards ease-out;
+}
+
+.animate-scaleIn {
+  animation: scaleIn 0.25s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #170f0a;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c8881a;
+  border-radius: 2px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #e8d5a8;
+}
+

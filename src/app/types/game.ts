@@ -1,23 +1,36 @@
-import React from "react";
+export type GamePhase = "start" | "playing" | "result";
 
-export type Phase = "start" | "playing" | "gameover" | "victory";
-
-export interface Choice {
-  id: string;
-  label: string;
-  text: string;
-  Icon: React.FC<{ size?: number; className?: string }>;
+export interface GameStats {
+  month: number;               // 1 to 6
+  progress: number;            // 0 to 100 (in %)
+  dissatisfaction: number;     // 0 to 100 (in %)
+  c_capital: number;           // Constant Capital fund (machinery, servers, AI)
+  v_capital: number;           // Variable Capital fund (wages, payroll)
+  c_spent: number;             // Accumulated Constant Capital spent
+  v_spent: number;             // Accumulated Variable Capital spent
+  surplus: number;             // Accumulated Surplus Value (t)
+  ai_level: number;            // AI Upgrade Level
+  initial_t: number;           // Initial Total Capital (T)
+  initial_c: number;           // Initial Constant Capital (c)
+  initial_v: number;           // Initial Variable Capital (v)
 }
 
-export interface Level {
-  id: number;
+export interface LogEntry {
+  id: string;
+  month: number;
+  message: string;
+  type: "system" | "action" | "event" | "strike" | "success" | "warning";
+}
+
+export type EventType = "inflation" | "server_fire" | "strike";
+
+export interface GameEvent {
+  id: EventType;
   title: string;
-  subtitle: string;
-  story: string;
-  infoBox?: Array<{ label: string; value: string }>;
-  question?: string;
-  choices: Choice[];
-  correct: string;
-  marxQuote: string;   // Hiển thị khi trả lời ĐÚNG
-  failQuote?: string;  // Hiển thị khi trả lời SAI (nếu không có, dùng marxQuote)
+  description: string;
+  choices: {
+    id: string;
+    text: string;
+    description: string;
+  }[];
 }

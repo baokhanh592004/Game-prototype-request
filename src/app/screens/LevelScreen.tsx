@@ -31,6 +31,7 @@ export function LevelScreen({
   score,
 }: LevelScreenProps) {
   const storyLines = level.story.split("\n\n");
+  const correctChoice = level.choices.find((c) => c.id === level.correct)!;
 
   return (
     <motion.div
@@ -140,6 +141,7 @@ export function LevelScreen({
             isLastLevel={levelIndex === totalLevels - 1}
             onContinue={onContinue}
             currentScore={score}
+            correctChoice={correctChoice}
           />
         )}
       </AnimatePresence>

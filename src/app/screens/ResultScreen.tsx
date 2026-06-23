@@ -106,35 +106,35 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
         </div>
 
         {/* Marxist Flow Diagram: T -> H -> T' */}
-        <div className="bg-[#170f0a] border border-[#c8881a]/20 rounded-lg p-4 mb-6">
-          <div className="text-center text-xs font-bold text-[#9a7a4a] uppercase mb-4 tracking-wider">
+        <div className="bg-[#170f0a] border border-[#c8881a]/20 rounded-lg p-3 mb-3 flex-shrink-0">
+          <div className="text-center text-xs font-bold text-[#9a7a4a] uppercase mb-2 tracking-wider">
             Sơ đồ tuần hoàn tư bản (Marxian Capital Cycle): T - H - T'
           </div>
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center">
-            <div className="flex-1 p-2 bg-[#22170e] border border-[#c8881a]/20 rounded w-full">
-              <span className="text-xs text-[#9a7a4a] uppercase font-bold">Vốn ban đầu (T)</span>
-              <div className="text-lg font-bold text-yellow-400">${stats.initial_t.toLocaleString()}</div>
-              <div className="text-[10px] text-[#c4a870] mt-1">
+          <div className="flex flex-row items-center justify-between gap-2 text-center">
+            <div className="flex-1 p-2 bg-[#22170e] border border-[#c8881a]/20 rounded">
+              <span className="text-[10px] text-[#9a7a4a] uppercase font-bold">Vốn ban đầu (T)</span>
+              <div className="text-base font-bold text-yellow-400">${stats.initial_t.toLocaleString()}</div>
+              <div className="text-[9px] text-[#c4a870] mt-0.5">
                 c: ${stats.initial_c.toLocaleString()} | v: ${stats.initial_v.toLocaleString()}
               </div>
             </div>
             
-            <div className="text-[#c8881a] font-black text-xl rotate-90 md:rotate-0">➔</div>
+            <div className="text-[#c8881a] font-black text-lg">➔</div>
             
-            <div className="flex-1 p-2 bg-[#22170e] border border-red-500/20 rounded w-full relative group">
-              <span className="text-xs text-red-400 uppercase font-bold">Hàng hóa (H)</span>
-              <div className="text-lg font-bold text-red-400">${finalCommodityValue.toLocaleString()}</div>
-              <div className="text-[10px] text-[#c4a870] mt-1">
+            <div className="flex-1 p-2 bg-[#22170e] border border-red-500/20 rounded relative group">
+              <span className="text-[10px] text-red-400 uppercase font-bold">Hàng hóa (H)</span>
+              <div className="text-base font-bold text-red-400">${finalCommodityValue.toLocaleString()}</div>
+              <div className="text-[9px] text-[#c4a870] mt-0.5">
                 {isCompleted ? "Đã bán thành công!" : "Hàng lỗi - Vô giá trị!"}
               </div>
             </div>
 
-            <div className="text-[#c8881a] font-black text-xl rotate-90 md:rotate-0">➔</div>
+            <div className="text-[#c8881a] font-black text-lg">➔</div>
 
-            <div className="flex-1 p-2 bg-[#22170e] border border-green-500/20 rounded w-full">
-              <span className="text-xs text-green-400 uppercase font-bold">Vốn thu về (T')</span>
-              <div className="text-lg font-bold text-green-400">${finalTotalCapital.toLocaleString()}</div>
-              <div className="text-[10px] text-[#c4a870] mt-1">
+            <div className="flex-1 p-2 bg-[#22170e] border border-green-500/20 rounded">
+              <span className="text-[10px] text-green-400 uppercase font-bold">Vốn thu về (T')</span>
+              <div className="text-base font-bold text-green-400">${finalTotalCapital.toLocaleString()}</div>
+              <div className="text-[9px] text-[#c4a870] mt-0.5">
                 Hiệu số: {profitOrLoss >= 0 ? "+" : ""}${profitOrLoss.toLocaleString()}
               </div>
             </div>

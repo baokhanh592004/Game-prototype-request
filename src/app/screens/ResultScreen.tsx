@@ -12,7 +12,7 @@ interface ResultScreenProps {
 
 export function ResultScreen({ companyName, stats, logs, history, onRestart }: ResultScreenProps) {
   const isCompleted = stats.progress >= 99.5; // Account for float rounding
-  const isBankrupt = stats.c_capital <= 0 || stats.v_capital <= 0;
+  const isBankrupt = (stats.c_capital <= 0 || stats.v_capital <= 0) && !isCompleted;
   
   // Calculate final value
   // Under Marxian economics: H = c_spent + v_spent + surplus.
@@ -29,6 +29,13 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
   
   const profitOrLoss = isCompleted ? stats.surplus : -(stats.c_spent + stats.v_spent);
 
+  // Calculate average rate of surplus value m' from months 1 to max (excluding month 0)
+  const activeHistory = history.filter(h => h.month > 0);
+  const avgMPrime = activeHistory.length > 0
+    ? Math.round(activeHistory.reduce((sum, h) => sum + (h.m_prime || 0), 0) / activeHistory.length)
+    : 100;
+  const totalMassM = Math.round(stats.surplus);
+
   // Determine Rank
   let rankTitle = "";
   let rankDesc = "";
@@ -36,37 +43,38 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
   let rankIcon = <Award size={48} />;
 
   if (isBankrupt) {
-    rankTitle = "TƯ BẢN NỢ NẦN / PHÁ SẢN";
-    rankDesc = "Bạn đã đốt sạch ngân sách (quỹ lương hoặc máy móc) trước khi kịp hoàn thành dự án. Nhân viên rời đi, chủ nợ siết nợ. Game Over!";
+    rankTitle = "TƯ BẢN PHÁ SẢN / NỢ NẦN";
+    rankDesc = "Bạn đã đốt sạch ngân sách (quỹ lương hoặc máy móc) trước khi kịp hoàn thành dự án. Nhân viên rời đi, doanh nghiệp sụp đổ. Game Over!";
     rankColor = "text-red-500 border-red-500 bg-red-950/20";
     rankIcon = <ShieldAlert size={48} className="text-red-500" />;
   } else if (!isCompleted) {
     rankTitle = "KẺ KHỞI NGHIỆP TRỄ HẠN";
-    rankDesc = "Đến tháng thứ 6 mà tiến độ vẫn chưa đạt 100%. Phần mềm lỗi đầy rẫy, đối tác hủy hợp đồng, công sức đổ sông đổ bể. Bạn mất trắng chi phí đầu tư!";
+    rankDesc = "Đến tháng thứ 6 mà tiến độ vẫn chưa đạt 100%. Phần mềm chưa hoàn thành, đối tác hủy hợp đồng. Bạn mất trắng toàn bộ chi phí đầu tư!";
     rankColor = "text-orange-500 border-orange-500 bg-orange-950/20";
     rankIcon = <AlertTriangle size={48} className="text-orange-500" />;
   } else {
     // Completed successfully!
-    const avgDissatisfaction = history.reduce((sum, h) => sum + h.dissatisfaction, 0) / history.length;
-    
-    if (stats.surplus >= 65000 && avgDissatisfaction >= 60) {
-      rankTitle = "SẾP TỐI THƯỢNG (BẬC THẦY BÓC LỘT)";
-      rankDesc = "Xin chúc mừng! Bạn là hiện thân hoàn hảo của nhà tư bản cực đoan. Vắt kiệt sức lao động của công nhân (OT ngập mặt), thu về lượng giá trị thặng dư khổng lồ mà lương vẫn giữ ở mức tối thiểu. Các tập đoàn lớn đang xếp hàng săn đón bạn!";
+    const otMonths = activeHistory.filter(h => h.m_prime >= 200).length;
+    const aiUpgrades = stats.ai_level;
+
+    if (otMonths >= 3 && aiUpgrades < 2) {
+      rankTitle = "NHÀ TƯ BẢN BÓC LỘT TUYỆT ĐỐI";
+      rankDesc = "Bạn hoàn thành dự án bằng cách vắt kiệt sức lao động qua tăng ca dã man (OT 12h/ngày). Bạn kéo dài thời gian lao động thặng dư (t') một cách cơ học. Tỷ suất bóc lột m' rất cao, nhưng đi kèm sự giận dữ tột cùng và nguy cơ đình công thường trực!";
       rankColor = "text-purple-400 border-purple-500 bg-purple-950/20 animate-pulse";
       rankIcon = <Award size={48} className="text-purple-400" />;
-    } else if (stats.surplus >= 45000) {
-      rankTitle = "TƯ BẢN BẢN LĨNH";
-      rankDesc = "Bạn quản lý dự án rất tốt. Vừa bóc lột tuyệt đối (OT) kết hợp bóc lột tương đối (AI) để tăng tốc độ. Nhân viên tuy mệt mỏi nhưng sản phẩm vẫn ra lò đúng hạn và mang lại lợi nhuận cao.";
+    } else if (aiUpgrades >= 2 && otMonths <= 1) {
+      rankTitle = "NHÀ TƯ BẢN BÓC LỘT TƯƠNG ĐỐI & SIÊU NGẠCH";
+      rankDesc = "Tuyệt vời! Bạn là nhà tư bản thông thái. Nhờ liên tục đầu tư máy móc và nâng cấp AI (c), bạn tăng năng suất, rút ngắn thời gian tất yếu (t) xuống mức tối thiểu và mở rộng thời gian thặng dư (t') trong ngày 8h. Tỷ suất bóc lột m' cực lớn nhưng nhân viên vẫn vui vẻ làm việc!";
+      rankColor = "text-emerald-400 border-emerald-500 bg-emerald-950/20";
+      rankIcon = <TrendingUp size={48} className="text-emerald-400" />;
+    } else if (aiUpgrades >= 2 && otMonths >= 2) {
+      rankTitle = "TƯ BẢN THỜI ĐẠI MỚI (TỔNG HỢP)";
+      rankDesc = "Bạn kết hợp cả hai phương thức: kéo dài ngày làm việc (bóc lột tuyệt đối) và áp dụng công nghệ AI để tăng năng suất (bóc lột tương đối). Doanh nghiệp tăng trưởng thần tốc nhưng nhân viên chịu áp lực cực lớn.";
       rankColor = "text-yellow-400 border-yellow-500 bg-yellow-950/20";
-      rankIcon = <TrendingUp size={48} className="text-yellow-400" />;
-    } else if (avgDissatisfaction < 30) {
-      rankTitle = "TƯ BẢN NHÂN TỪ (SẾP QUỐC DÂN)";
-      rankDesc = "Bạn hoàn thành dự án nhưng không nỡ ép OT quá nhiều. Nhân viên hạnh phúc, công ty ấm cúng. Tuy nhiên dưới góc nhìn Marx, bạn là một nhà tư bản 'mềm yếu' vì chưa tối ưu hóa hiệu suất bóc lột để tích lũy tư bản!";
-      rankColor = "text-green-400 border-green-500 bg-green-950/20";
-      rankIcon = <CheckCircle size={48} className="text-green-400" />;
+      rankIcon = <Award size={48} className="text-yellow-400" />;
     } else {
-      rankTitle = "TƯ BẢN PHỔ THÔNG";
-      rankDesc = "Bạn hoàn thành dự án ở mức trung bình. Có ép OT một chút, có nâng cấp máy móc một chút. Lợi nhuận vừa đủ sống qua ngày và chuẩn bị cho dự án tiếp theo.";
+      rankTitle = "NHÀ TƯ BẢN PHỔ THÔNG";
+      rankDesc = "Bạn hoàn thành dự án ở mức trung bình. Có ép OT một chút, nâng cấp AI một chút. Lợi nhuận vừa đủ tích lũy tư bản nhỏ, chưa tối ưu hóa hiệu suất bóc lột thặng dư.";
       rankColor = "text-blue-400 border-blue-500 bg-blue-950/20";
       rankIcon = <Award size={48} className="text-blue-400" />;
     }
@@ -182,13 +190,9 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
           {/* AI and Progress Stats */}
           <div className="bg-[#1a110a] border border-[#c8881a]/20 p-4 rounded">
             <h3 className="text-xs font-bold text-[#c8881a] uppercase border-b border-[#c8881a]/20 pb-2 mb-3">
-              Hiệu Quả Vận Hành & Năng Suất
+              Chỉ Số Khai Thác Thặng Dư
             </h3>
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-[#9a7a4a]">Tiến độ dự án cuối cùng:</span>
-                <span className="font-bold text-yellow-400">{stats.progress.toFixed(1)}%</span>
-              </div>
               <div className="flex justify-between">
                 <span className="text-[#9a7a4a]">Trạng thái dự án:</span>
                 <span className={`font-bold ${isCompleted ? "text-green-400" : "text-red-400"}`}>
@@ -196,56 +200,119 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#9a7a4a]">Cấp độ nâng cấp AI:</span>
-                <span className="font-bold text-blue-400">Level {stats.ai_level}</span>
-              </div>
-              <div className="flex justify-between border-t border-[#c8881a]/10 pt-2">
-                <span className="text-[#9a7a4a]">Hệ số thặng dư tương đối:</span>
-                <span className="font-bold text-blue-400">x{(1 + stats.ai_level * 0.4).toFixed(1)}</span>
+                <span className="text-[#9a7a4a] font-bold text-emerald-400">Tỷ suất thặng dư TB (m'):</span>
+                <span className="font-bold text-emerald-400">{avgMPrime}%</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#9a7a4a]">Tăng tốc độ cơ bản mỗi tháng:</span>
-                <span className="font-bold text-blue-400">+{stats.ai_level * 8}%</span>
+                <span className="text-[#9a7a4a] font-bold text-pink-400">Khối lượng thặng dư (M):</span>
+                <span className="font-bold text-pink-400">${totalMassM.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between border-t border-[#c8881a]/10 pt-2">
+                <span className="text-[#9a7a4a]">Cấp độ AI gánh t' (c):</span>
+                <span className="font-bold text-blue-400">Level {stats.ai_level}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#9a7a4a]">Lao động tất yếu tối thiểu (t):</span>
+                <span className="font-bold text-cyan-400">{(4 / (1 + stats.ai_level * 0.4)).toFixed(2)} giờ</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#9a7a4a]">Lao động thặng dư tối đa (t'):</span>
+                <span className="font-bold text-purple-400">{(8 - (4 / (1 + stats.ai_level * 0.4))).toFixed(2)} giờ</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* History Graph (Custom CSS Bar Chart) */}
-        <div className="bg-[#170f0a] border border-[#c8881a]/20 rounded-lg p-4 mb-6">
+        <div className="bg-[#170f0a] border border-[#c8881a]/20 rounded-lg p-4 mb-4">
           <div className="text-xs font-bold text-[#9a7a4a] uppercase mb-4 tracking-wider text-center">
-            Biến động theo từng tháng (Tiến độ & Bất mãn)
+            Biến động chỉ số chi tiết theo tháng
           </div>
-          <div className="space-y-3">
-            {history.map((h, i) => (
-              <div key={i} className="flex items-center gap-2 text-xs">
+          <div className="space-y-4">
+            {activeHistory.map((h, i) => (
+              <div key={i} className="flex flex-col md:flex-row md:items-center gap-2 text-xs border-b border-[#c8881a]/10 pb-2.5">
                 <span className="w-16 font-bold text-[#c8881a] shrink-0">Tháng {h.month}</span>
-                <div className="flex-1 flex flex-col gap-1">
+                <div className="flex-1 flex flex-col gap-1.5">
                   {/* Progress Bar (Yellow) */}
                   <div className="flex items-center gap-2">
-                    <span className="w-8 text-[9px] text-[#9a7a4a]">Code:</span>
-                    <div className="flex-1 bg-[#22170e] h-2 border border-[#c8881a]/10 rounded-sm overflow-hidden">
+                    <span className="w-16 text-[9px] text-[#9a7a4a] font-bold">Tiến độ:</span>
+                    <div className="flex-1 bg-[#22170e] h-1.5 border border-[#c8881a]/10 rounded-sm overflow-hidden">
                       <div 
                         className="bg-yellow-500 h-full transition-all duration-500" 
                         style={{ width: `${Math.min(100, h.progress)}%` }}
                       ></div>
                     </div>
-                    <span className="w-10 text-[10px] font-bold text-yellow-400 text-right">{h.progress.toFixed(1)}%</span>
+                    <span className="w-10 text-[9px] font-bold text-yellow-400 text-right">{h.progress.toFixed(1)}%</span>
                   </div>
                   {/* Dissatisfaction Bar (Red) */}
                   <div className="flex items-center gap-2">
-                    <span className="w-8 text-[9px] text-[#9a7a4a]">Giận:</span>
-                    <div className="flex-1 bg-[#22170e] h-2 border border-[#c8881a]/10 rounded-sm overflow-hidden">
+                    <span className="w-16 text-[9px] text-[#9a7a4a] font-bold">Bất mãn:</span>
+                    <div className="flex-1 bg-[#22170e] h-1.5 border border-[#c8881a]/10 rounded-sm overflow-hidden">
                       <div 
                         className="bg-red-500 h-full transition-all duration-500" 
                         style={{ width: `${Math.min(100, h.dissatisfaction)}%` }}
                       ></div>
                     </div>
-                    <span className="w-10 text-[10px] font-bold text-red-400 text-right">{h.dissatisfaction}%</span>
+                    <span className="w-10 text-[9px] font-bold text-red-400 text-right">{h.dissatisfaction}%</span>
+                  </div>
+                  {/* m' (Rate of surplus value) (Emerald) */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-16 text-[9px] text-[#9a7a4a] font-bold">Tỷ suất m':</span>
+                    <div className="flex-1 bg-[#22170e] h-1.5 border border-[#c8881a]/10 rounded-sm overflow-hidden">
+                      <div 
+                        className="bg-emerald-500 h-full transition-all duration-500" 
+                        style={{ width: `${Math.min(100, (h.m_prime || 100) / 4.4)}%` }}
+                      ></div>
+                    </div>
+                    <span className="w-10 text-[9px] font-bold text-emerald-400 text-right">{(h.m_prime || 100)}%</span>
+                  </div>
+                  {/* M (Mass of surplus value) (Pink) */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-16 text-[9px] text-[#9a7a4a] font-bold">Khối lượng M:</span>
+                    <div className="flex-1 bg-[#22170e] h-1.5 border border-[#c8881a]/10 rounded-sm overflow-hidden">
+                      <div 
+                        className="bg-pink-500 h-full transition-all duration-500" 
+                        style={{ width: `${Math.min(100, (h.mass_surplus || 0) / 450)}%` }}
+                      ></div>
+                    </div>
+                    <span className="w-10 text-[9px] font-bold text-pink-400 text-right">${Math.round(h.mass_surplus || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Marxist Theory Section */}
+        <div className="bg-[#1e140d] border-2 border-[#c8881a] p-4 rounded-lg space-y-3 shadow-lg">
+          <h3 className="text-xs font-bold text-[#c8881a] uppercase border-b border-[#c8881a]/20 pb-2 tracking-wider text-center">
+            📚 BÀI HỌC HỌC THUYẾT MÁC: BẢN CHẤT GIÁ TRỊ THẶNG DƯ
+          </h3>
+          <div className="text-xs space-y-3 leading-relaxed text-[#c4a870]">
+            <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
+              <span className="text-[#c8881a] font-bold uppercase block mb-1 text-[11px] hover:text-yellow-300">1. Nguồn gốc kinh tế</span>
+              <p className="text-[10px] text-yellow-100/90 text-justify leading-tight">
+                Giá trị thặng dư là kết quả của sự hao phí sức lao động trong quá trình vừa tạo ra giá trị, vừa làm tăng thêm giá trị. Nó được tạo ra bởi <strong>lao động sống</strong> của người công nhân làm thuê, chứ <strong>không phải do máy móc (AI, server) sinh ra</strong>. Máy móc (c) chỉ dịch chuyển phần giá trị hao mòn hiện có vào sản phẩm.
+              </p>
+            </div>
+            <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
+              <span className="text-[#c8881a] font-bold uppercase block mb-1 text-[11px] hover:text-yellow-300">2. Quan hệ giai cấp</span>
+              <p className="text-[10px] text-yellow-100/90 text-justify leading-tight">
+                Bản chất thực sự của giá trị thặng dư là <strong>quan hệ giai cấp</strong> trong xã hội tư bản. Trong đó, nhà tư bản làm giàu dựa trên việc thuê mướn và sử dụng sức lao động của công nhân làm thuê để thu hồi giá trị thặng dư.
+              </p>
+            </div>
+            <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
+              <span className="text-[#c8881a] font-bold uppercase block mb-1 text-[11px] hover:text-yellow-300">3. Tính chất bóc lột</span>
+              <p className="text-[10px] text-yellow-100/90 text-justify leading-tight">
+                C. Mác chỉ rõ đây là một <strong>quan hệ bóc lột</strong>. Dù về mặt kinh tế, nhà tư bản mua sức lao động đúng giá (trao đổi ngang giá qua tiền lương), nhưng về mặt xã hội, đó là sự bất công khi nhà tư bản chiếm đoạt phần giá trị dôi ra và không ngừng giàu lên từ mồ hôi sức lao động của người làm thuê.
+              </p>
+            </div>
+            <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
+              <span className="text-[#c8881a] font-bold uppercase block mb-1 text-[11px] hover:text-yellow-300">4. Bối cảnh hiện đại</span>
+              <p className="text-[10px] text-yellow-100/90 text-justify leading-tight">
+                Trong điều kiện ngày nay, quan hệ này vẫn tồn tại nhưng được thực hiện dưới những <strong>hình thức tinh vi và "văn minh" hơn</strong> so với thế kỷ XIX (như văn hóa làm việc ngoài giờ tự nguyện, hustle culture, áp lực KPI dồn dập, hay dùng AI và thuật toán để giám sát, tối đa hóa năng suất lao động).
+              </p>
+            </div>
           </div>
         </div>
         {/* End scrollable area */}

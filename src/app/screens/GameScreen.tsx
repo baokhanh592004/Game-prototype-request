@@ -24,7 +24,7 @@ interface ClickableItem {
   id: string;
   x: number; // percentage
   y: number; // percentage
-  type: "bug" | "coffee" | "cash";
+  type: "bug" | "coffee";
   emoji: string;
   size: number;
 }
@@ -70,6 +70,25 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const itemSpawnerRef = useRef<NodeJS.Timeout | null>(null);
   const particleSpawnerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Refs to track dissatisfaction and progress in real-time to avoid stale closure updates in timer loops
+  const activeDissatisfactionRef = useRef<number>(initialStats.dissatisfaction);
+  const activeProgressRef = useRef<number>(initialStats.progress);
+
+  // Dynamic surplus value calculations based on Karl Marx's theory
+  const getWorkdayDetails = (mode: "normal" | "ot" | "ai", aiLevel: number) => {
+    const effectiveAiLevel = mode === "ai" ? aiLevel + 1 : aiLevel;
+    const t = 4 / (1 + effectiveAiLevel * 0.4);
+    const totalHours = mode === "ot" ? 12.0 : 8.0;
+    const tPrime = totalHours - t;
+    const mPrime = (tPrime / t) * 100;
+    return {
+      t: Number(t.toFixed(2)),
+      tPrime: Number(tPrime.toFixed(2)),
+      totalHours,
+      mPrime: Math.round(mPrime)
+    };
+  };
 
   const monthlySalaryCost = Math.round(initialStats.initial_v / 6);
 
@@ -147,40 +166,46 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
     nextStats.v_capital -= vSpent;
     nextStats.v_spent += vSpent;
 
-    setStats(nextStats);
-
     // Speed modifiers
     const finalEfficiency = strikePenalty ? 0.5 : 1.0;
     if (strikePenalty) setStrikePenalty(false); // Reset penalty for next turn
 
-    // Calculate goals to accumulate over 50 ticks (100ms each)
+    // Calculate necessary & surplus labor hours based on C. Marx's theory
+    const necessaryTime = 4 / (1 + newAiLevel * 0.4);
+    const totalWorkHours = selectedMode === "ot" ? 12.0 : 8.0;
+    const surplusTime = totalWorkHours - necessaryTime;
+    const mPrime = (surplusTime / necessaryTime) * 100;
+    const totalSurplusGenerated = Math.round((mPrime / 100) * vSpent);
+
+    nextStats.m_prime = Math.round(mPrime);
+    nextStats.mass_surplus = 0; // Reset monthly surplus mass at start of month
+    
+    // Initialize refs with stats before work session starts
+    activeDissatisfactionRef.current = nextStats.dissatisfaction;
+    activeProgressRef.current = nextStats.progress;
+    
+    setStats(nextStats);
+
+    // Calculate goals to accumulate over 100 ticks (100ms each)
     let totalProgressGain = 16.6;
     let totalDissatisfactionChange = 0;
-    let totalSurplusGenerated = 0;
 
-    const aiSurplusMultiplier = 1 + newAiLevel * 0.4;
     const aiProgressBonus = newAiLevel * 8;
 
     if (selectedMode === "normal") {
       totalProgressGain = (16.6 + aiProgressBonus) * finalEfficiency;
-      totalDissatisfactionChange = -8; // Difficulty increase: less satisfaction recovery
-      totalSurplusGenerated = Math.round(vSpent * 1.0 * aiSurplusMultiplier);
+      totalDissatisfactionChange = -8; // less satisfaction recovery
     } else if (selectedMode === "ot") {
       totalProgressGain = (30 + aiProgressBonus) * finalEfficiency;
-      totalDissatisfactionChange = 35; // Difficulty increase: more dissatisfaction
-      totalSurplusGenerated = Math.round(vSpent * 2.5 * aiSurplusMultiplier);
+      totalDissatisfactionChange = 35; // more dissatisfaction
     } else if (selectedMode === "ai") {
-      // Workers do basic labor, AI boosts progress and surplus relative
       totalProgressGain = (16.6 + aiProgressBonus) * finalEfficiency;
-      totalDissatisfactionChange = -3; // Difficulty increase: less recovery
-      totalSurplusGenerated = Math.round(vSpent * 1.0 * aiSurplusMultiplier);
+      totalDissatisfactionChange = -3;
     }
 
     const tickIntervalMs = 100;
     const totalTicks = 100; // 100 ticks = 10 seconds (100 * 100ms)
     let currentTick = 0;
-
-    let accumulatedDissatisfaction = stats.dissatisfaction;
 
     // Timer Loop
     timerRef.current = setInterval(() => {
@@ -192,14 +217,18 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       const tickDissatisfaction = totalDissatisfactionChange / totalTicks;
       const tickSurplus = totalSurplusGenerated / totalTicks;
 
-      accumulatedDissatisfaction = Math.max(0, Math.min(100, accumulatedDissatisfaction + tickDissatisfaction));
+      activeDissatisfactionRef.current = Math.max(0, Math.min(100, activeDissatisfactionRef.current + tickDissatisfaction));
+      activeProgressRef.current = Math.min(100, activeProgressRef.current + tickProgress);
 
-      if (accumulatedDissatisfaction >= 100) {
+      if (activeDissatisfactionRef.current >= 100) {
         stopWorkSession();
         
         // Reset progress of this month immediately to 0 due to Strike
         const prevMonthProgress = history[history.length - 1]?.progress || 0;
         
+        activeProgressRef.current = prevMonthProgress;
+        activeDissatisfactionRef.current = 100;
+
         setStats(prev => ({
           ...prev,
           progress: prevMonthProgress,
@@ -233,9 +262,11 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
 
       setStats(prev => ({
         ...prev,
-        progress: Math.min(100, prev.progress + tickProgress),
-        dissatisfaction: accumulatedDissatisfaction,
-        surplus: prev.surplus + tickSurplus
+        progress: activeProgressRef.current,
+        dissatisfaction: activeDissatisfactionRef.current,
+        surplus: prev.surplus + tickSurplus,
+        m_prime: Math.round(mPrime),
+        mass_surplus: prev.mass_surplus + tickSurplus
       }));
 
       if (currentTick >= totalTicks) {
@@ -251,7 +282,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       const isAi = selectedMode === "ai";
       
       // Developer particles
-      const devCodeText = ["{...}", "</>", "node", "react", "bug++", "OT", "git push"][Math.floor(Math.random() * 7)];
+      const devCodeText = ["{...}", "Lao động sống", "t (Lao động tất yếu)", "t' (Lao động thặng dư)", "Hao phí sức lao động", "Tạo giá trị mới", "Sức lao động v"][Math.floor(Math.random() * 7)];
       const devPartId = Math.random().toString(36).substring(2, 9);
       setParticles(prev => [
         ...prev,
@@ -277,8 +308,8 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
             id: sweatId,
             x: 20 + Math.random() * 50,
             y: 60 + Math.random() * 15,
-            text: ["💦", "🥵", "😭", "💤"][Math.floor(Math.random() * 4)],
-            color: "",
+            text: ["💦 Bóc lột tuyệt đối", "🥵 OT", "😭 Kiệt sức", "💤 Buồn ngủ"][Math.floor(Math.random() * 4)],
+            color: "text-red-300 font-bold text-[9px]",
             type: "sweat"
           }
         ]);
@@ -296,7 +327,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
             id: bossPartId,
             x: 35 + Math.random() * 30,
             y: 15 + Math.random() * 20,
-            text: isOt ? "+$$$" : "+$",
+            text: isOt ? "+M (Tích lũy tuyệt đối)" : isAi ? "+M (Thặng dư siêu ngạch)" : "+M (Thặng dư)",
             color: "text-yellow-400 font-black",
             type: "money"
           }
@@ -307,32 +338,22 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       }
     }, 200);
 
-    // Spawning interactive Clickables (spawn rate 800ms)
+    // Spawning interactive Clickables (spawn rate 400ms)
     itemSpawnerRef.current = setInterval(() => {
       const typeRand = Math.random();
-      let type: "bug" | "coffee" | "cash" = "bug";
+      let type: "bug" | "coffee" = "bug";
       let emoji = "🐞";
-      let x = 0;
-      let y = 0;
+      const x = 15 + Math.random() * 70;
+      const y = 55 + Math.random() * 25;
 
-      if (typeRand < 0.5) {
-        // 50% chance for Bug (in Worker Room - y is 55 to 80)
+      if (typeRand < 0.6) {
+        // 60% chance for Bug (in Worker Room)
         type = "bug";
         emoji = "🐞";
-        x = 15 + Math.random() * 70;
-        y = 55 + Math.random() * 25;
-      } else if (typeRand < 0.8) {
-        // 30% chance for Coffee (in Worker Room)
+      } else {
+        // 40% chance for Coffee (in Worker Room)
         type = "coffee";
         emoji = "☕";
-        x = 15 + Math.random() * 70;
-        y = 55 + Math.random() * 25;
-      } else {
-        // 20% chance for Cash Bag (in Boss Room - y is 15 to 40)
-        type = "cash";
-        emoji = "💰";
-        x = 30 + Math.random() * 40;
-        y = 15 + Math.random() * 25;
       }
 
       const itemId = Math.random().toString(36).substring(2, 9);
@@ -343,7 +364,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
         setClickables(prev => prev.filter(item => item.id !== itemId));
       }, 1600);
 
-    }, 400); // More items spawning (spawn rate 400ms instead of 850ms)
+    }, 400);
   };
 
   const stopWorkSession = () => {
@@ -367,25 +388,20 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
 
     if (item.type === "bug") {
       // Bug smash: progress +0.5% (reduced from +1.5% for balance)
+      activeProgressRef.current = Math.min(100, activeProgressRef.current + 0.5);
       setStats(prev => ({
         ...prev,
-        progress: Math.min(100, prev.progress + 0.5)
+        progress: activeProgressRef.current
       }));
       spawnFeedbackParticle(clickX, clickY - 5, "ĐẬP BUG! +0.5% Code", "text-green-300 font-bold");
     } else if (item.type === "coffee") {
       // Coffee boost: dissatisfaction -1% (reduced from -3% for balance)
+      activeDissatisfactionRef.current = Math.max(0, activeDissatisfactionRef.current - 1.0);
       setStats(prev => ({
         ...prev,
-        dissatisfaction: Math.max(0, prev.dissatisfaction - 1.0)
+        dissatisfaction: activeDissatisfactionRef.current
       }));
       spawnFeedbackParticle(clickX, clickY - 5, "☕ CAFE! Bất mãn -1%", "text-blue-300 font-bold");
-    } else if (item.type === "cash") {
-      // Extra surplus grab: surplus +$300 (reduced from +$1,000 for balance)
-      setStats(prev => ({
-        ...prev,
-        surplus: prev.surplus + 300
-      }));
-      spawnFeedbackParticle(clickX, clickY - 5, "💰 GIẬT THẶNG DƯ! +$300", "text-yellow-300 font-extrabold animate-pulse");
     }
   };
 
@@ -401,14 +417,18 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
     let workLog = "";
     let logType: LogEntry["type"] = "action";
 
+    // Calculate details for logs
+    const currentAiLevel = selectedMode === "ai" ? baseStats.ai_level : baseStats.ai_level;
+    const details = getWorkdayDetails(selectedMode, currentAiLevel);
+
     if (selectedMode === "normal") {
-      workLog = `[HÀNH ĐỘNG] Tháng ${stats.month}: Chế độ Làm Bình Thường. Tiến độ tăng +${progressGain.toFixed(1)}%. Trả lương nhân viên -$${vSpent.toLocaleString()} (v). Thu về thặng dư cơ bản: +$${surplusGenerated.toLocaleString()} (t).`;
+      workLog = `[HÀNH ĐỘNG] Tháng ${stats.month}: Làm 8h (tất yếu ${details.t}h, thặng dư ${details.tPrime}h). Tỷ suất bóc lột m' = ${details.mPrime}%. Tạo khối lượng thặng dư M = $${surplusGenerated.toLocaleString()} từ lương (v).`;
       logType = "action";
     } else if (selectedMode === "ot") {
-      workLog = `[HÀNH ĐỘNG] Tháng ${stats.month}: Chế độ ÉP TĂNG CA DÃ MAN. Tiến độ tăng vọt +${progressGain.toFixed(1)}%. Trả lương -$${vSpent.toLocaleString()} (v). Bóc lột thặng dư tuyệt đối: +$${surplusGenerated.toLocaleString()} (t) nhưng Bất mãn tăng thêm.`;
+      workLog = `[HÀNH ĐỘNG] Tháng ${stats.month}: ÉP TĂNG CA 12h (tất yếu ${details.t}h, thặng dư ${details.tPrime}h). Bóc lột thặng dư tuyệt đối m' = ${details.mPrime}%. Thu khối lượng thặng dư M = $${surplusGenerated.toLocaleString()}.`;
       logType = "warning";
     } else if (selectedMode === "ai") {
-      workLog = `[HÀNH ĐỘNG] Tháng ${stats.month}: Đầu tư Nâng cấp AI (AI Level ${baseStats.ai_level}). Khấu hao máy móc -$${cSpent.toLocaleString()} (c) và trả lương -$${vSpent.toLocaleString()} (v). Tạo thặng dư siêu ngạch: +$${surplusGenerated.toLocaleString()} (t).`;
+      workLog = `[HÀNH ĐỘNG] Tháng ${stats.month}: Nâng cấp AI (AI Lvl ${baseStats.ai_level}). Rút ngắn giờ tất yếu còn ${details.t}h. Bóc lột thặng dư tương đối m' = ${details.mPrime}%, thu khối lượng thặng dư M = $${surplusGenerated.toLocaleString()}.`;
       logType = "success";
     }
 
@@ -578,7 +598,9 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       month: currentMonth,
       progress: nextStats.progress,
       dissatisfaction: nextStats.dissatisfaction,
-      surplus: nextStats.surplus
+      surplus: nextStats.surplus,
+      m_prime: nextStats.m_prime,
+      mass_surplus: nextStats.mass_surplus
     };
     
     const updatedHistory = [...history, newSnapshot];
@@ -588,18 +610,26 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       addLog(latestLog, logType);
     }
 
-    const isBankrupt = nextStats.v_capital < 0 || nextStats.c_capital < 0;
     const isCompleted = nextStats.progress >= 99.5;
+    const isBankrupt = (nextStats.v_capital < 0 || nextStats.c_capital < 0) && !isCompleted;
+    const wasAlreadyCompleted = history[history.length - 1]?.progress >= 99.5;
 
-    if (currentMonth >= 6 || isBankrupt || isCompleted) {
+    // Log achievement when hitting 100% for the first time
+    if (isCompleted && !wasAlreadyCompleted) {
+      setTimeout(() => {
+        addLog(`[THÀNH TỰU] Dự án đạt 100% tiến độ! Nhưng với tư thế của một nhà tư bản, bạn tiếp tục bóc lột sức lao động đến hết tháng thứ 6 để tối đa hóa tích lũy thặng dư!`, "success");
+      }, 50);
+    }
+
+    if (currentMonth >= 6 || isBankrupt) {
       // Terminate game
       let endMsg = "";
       if (isBankrupt) {
         endMsg = `[GAME OVER] Doanh nghiệp phá sản do cạn kiệt ngân sách ở tháng ${currentMonth}!`;
       } else if (isCompleted) {
-        endMsg = `[VÀ NÓ ĐÃ BẮT ĐẦU] Sản phẩm đạt 100% tiến độ và bàn giao thành công ở tháng ${currentMonth}!`;
+        endMsg = `[THÀNH CÔNG] Bàn giao dự án xuất sắc sau 6 tháng! Tổng thặng dư tích lũy: $${Math.round(nextStats.surplus).toLocaleString()}.`;
       } else {
-        endMsg = `[HẾT LƯỢT] Kết thúc 6 tháng làm việc. Tiến độ đạt ${nextStats.progress.toFixed(1)}%.`;
+        endMsg = `[HẾT LƯỢT] Kết thúc 6 tháng làm việc. Dự án thất bại do chỉ đạt ${nextStats.progress.toFixed(1)}% tiến độ (cần >= 100%).`;
       }
 
       const finalLogs = [
@@ -613,10 +643,10 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       }, 1000);
     } else {
       // Go back to planning mode for the next month
-      setStats(prev => ({
-        ...prev,
+      setStats({
+        ...nextStats,
         month: currentMonth + 1
-      }));
+      });
       setGamePhase("plan");
     }
   };
@@ -626,32 +656,37 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
     T: {
       term: "Tổng Vốn Tư Bản (T)",
       formula: "T = c + v",
-      explanation: "Lượng vốn ban đầu nhà tư bản đem đầu tư mua TLSX (c) và Sức lao động (v) nhằm mục đích thu về thặng dư."
+      explanation: "Lượng vốn ban đầu dùng để mua tư liệu sản xuất (c) và sức lao động (v) nhằm thiết lập quan hệ giai cấp và bóc lột sức lao động của công nhân làm thuê."
     },
     c: {
-      term: "Tư Bản Bất Biến (c)",
-      formula: "Chỉ dịch chuyển giá trị có sẵn vào hàng hóa",
-      explanation: "Tiền mua máy móc, server, AI. Giá trị này chỉ chuyển nguyên vẹn vào phần mềm qua khấu hao, không tự đẻ ra đồng tiền mới."
+      term: "Tư Bản Bất Biến (c) - Máy Móc",
+      formula: "Giá trị chuyển dịch nguyên vẹn, không tự tăng thêm",
+      explanation: "Tiền mua máy móc, server, AI. Theo C. Mác, máy móc KHÔNG tạo ra giá trị mới hay thặng dư, chúng chỉ dịch chuyển hao mòn của mình vào sản phẩm."
     },
     v: {
-      term: "Tư Bản Khả Biến (v)",
-      formula: "Nguồn gốc duy nhất sinh ra giá trị thặng dư (t)",
-      explanation: "Tiền trả lương cho nhân viên. Sức lao động tạo ra giá trị lớn hơn giá trị bản thân tiền lương của nó, sinh ra thặng dư cho sếp."
+      term: "Tư Bản Khả Biến (v) - Quỹ Lương",
+      formula: "Nguồn gốc duy nhất tạo ra giá trị mới và thặng dư",
+      explanation: "Tiền thuê sức lao động. Sức lao động của con người là nguồn duy nhất tạo ra một lượng giá trị mới lớn hơn giá trị của bản thân nó, sinh ra thặng dư cho nhà tư bản."
     },
     t: {
-      term: "Giá Trị Thặng Dư (t)",
-      formula: "t = m' * v (Với m' là tỷ suất bóc lột)",
-      explanation: "Lượng giá trị thặng dư tích lũy bóc lột được từ mồ hôi nước mắt nhân sự. Trực tiếp làm tăng giá trị T' cuối game."
+      term: "Giá Trị Thặng Dư Tích Lũy (t)",
+      formula: "t = Tổng số khối lượng thặng dư M tích lũy",
+      explanation: "Toàn bộ lượng giá trị dôi ra ngoài giá trị sức lao động do công nhân tạo ra cho nhà tư bản và bị nhà tư bản chiếm đoạt."
+    },
+    m_prime: {
+      term: "Tỷ suất giá trị thặng dư (m')",
+      formula: "m' = (m / v) * 100% = (t' / t) * 100%",
+      explanation: "Phản ánh trình độ bóc lột (khai thác) sức lao động làm thuê. Tính bằng tỷ lệ % giữa thặng dư (m) và lương (v), hoặc thời gian thặng dư (t') và thời gian tất yếu (t)."
+    },
+    M: {
+      term: "Khối lượng giá trị thặng dư (M)",
+      formula: "M = m' * V (V là tổng tư bản khả biến)",
+      explanation: "Phản ánh quy mô thặng dư mà sếp thu được. Phụ thuộc vào trình độ bóc lột (m') và tổng số công nhân/quỹ lương được sử dụng (V)."
     },
     H: {
       term: "Giá Trị Hàng Hóa (H)",
       formula: "H = c_spent + v_spent + t",
-      explanation: "Giá trị thực của phần mềm. Được hiện thực hóa thành tiền mặt nếu bàn giao dự án thành công (Tiến độ >= 100%)."
-    },
-    T_prime: {
-      term: "Vốn Thu Về (T')",
-      formula: "T' = T + t (Vốn còn lại + Tiền bán hàng hóa)",
-      explanation: "Tất cả tư bản thực thu về. Trò chơi kết thúc thành công nếu đạt được T' > T tức là đã tích lũy tư bản thành công!"
+      explanation: "Giá trị của phần mềm sản xuất ra. Nó chỉ được thực hiện hóa thành tiền mặt nếu bàn giao dự án thành công (Tiến độ >= 100%)."
     }
   };
 
@@ -737,28 +772,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
                 <div className="absolute inset-0 bg-blue-600/10 pointer-events-none z-30 border-4 border-blue-500 animate-pulse"></div>
               )}
 
-              {/* Spawn Interactive Clickable Items (Bugs, Coffee, Cash) */}
-              {gamePhase === "working" && clickables.map(item => (
-                <button
-                  key={item.id}
-                  onClick={(e) => handleItemClick(e, item)}
-                  style={{ left: `${item.x}%`, top: `${item.y}%`, fontSize: `${item.size}px` }}
-                  className="absolute z-40 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer select-none active:scale-95 transition-transform animate-float-item drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] filter hover:brightness-125"
-                >
-                  {item.emoji}
-                </button>
-              ))}
 
-              {/* Spawn Particles (Floating logs / feedback numbers) */}
-              {particles.map(p => (
-                <div
-                  key={p.id}
-                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                  className={`absolute z-50 pointer-events-none font-bold text-xs select-none animate-float-particle drop-shadow-[0_2px_4px_rgba(0,0,0,1)] ${p.color}`}
-                >
-                  {p.text}
-                </div>
-              ))}
 
               {/* Upper Portion: Boss Room */}
               <div className="flex-1 border-b border-[#c8881a]/20 relative overflow-hidden bg-[#22170e] flex items-center justify-center" ref={bossRoomRef}>
@@ -792,6 +806,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
                     )}
                   </div>
                 </div>
+
               </div>
 
               {/* Lower Portion: Workers Room */}
@@ -842,7 +857,38 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
                     </div>
                   )}
                 </div>
+
+                {/* Spawn Workers Room Clickable Items (Bugs 🐞 & Coffee ☕) */}
+                {gamePhase === "working" && clickables.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={(e) => handleItemClick(e, item)}
+                    style={{ 
+                      left: `${item.x}%`, 
+                      top: `${((item.y - 55) / 25) * 100}%`,
+                      fontSize: `${item.size}px` 
+                    }}
+                    className="absolute z-50 pointer-events-auto cursor-pointer select-none active:scale-95 transition-transform animate-float-item drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] filter hover:brightness-125"
+                  >
+                    {item.emoji}
+                  </button>
+                ))}
+
               </div>
+
+
+
+              {/* Spawn Particles (Floating logs / feedback numbers) */}
+              {particles.map(p => (
+                <div
+                  key={p.id}
+                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                  className={`absolute z-50 pointer-events-none font-bold text-xs select-none animate-float-particle drop-shadow-[0_2px_4px_rgba(0,0,0,1)] ${p.color}`}
+                >
+                  {p.text}
+                </div>
+              ))}
 
             </div>
           </div>
@@ -916,10 +962,37 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
                       </div>
                       
                       <p className="text-[10px] text-[#9a7a4a] italic leading-tight">
-                        {selectedMode === "normal" && '"Tạo Giá trị thặng dư cơ bản: Tiến độ tăng ổn định, nhân viên hạ nhiệt bất mãn."'}
-                        {selectedMode === "ot" && '"Bóc lột thặng dư tuyệt đối: Tiến độ tăng cực nhanh nhưng vấp phải sự giận dữ của Dev."'}
-                        {selectedMode === "ai" && '"Bóc lột thặng dư tương đối / Siêu ngạch: Trích máy móc nâng AI, tăng hiệu suất lâu dài không gây bất mãn."'}
+                        {selectedMode === "normal" && '"Bóc lột thặng dư cơ bản: Thời gian lao động tất yếu và thặng dư cân bằng."'}
+                        {selectedMode === "ot" && '"Bóc lột thặng dư tuyệt đối: Kéo dài ngày lao động (12h) để cưỡng đoạt thêm thặng dư."'}
+                        {selectedMode === "ai" && '"Bóc lột thặng dư tương đối: Rút ngắn thời gian lao động tất yếu nhờ tăng năng suất AI."'}
                       </p>
+
+                      {/* Stacked Workday Hour Bar */}
+                      {(() => {
+                        const details = getWorkdayDetails(selectedMode, stats.ai_level);
+                        return (
+                          <div className="space-y-1 my-1.5 bg-[#170f0a] p-2 border border-[#c8881a]/20 rounded">
+                            <div className="flex justify-between text-[9px] font-bold">
+                              <span className="text-cyan-400">Tất yếu (t): {details.t}h</span>
+                              <span className="text-purple-400">Thặng dư (t'): {details.tPrime}h</span>
+                            </div>
+                            <div className="w-full bg-[#2a1e10] h-2 rounded overflow-hidden flex border border-[#c8881a]/10">
+                              <div 
+                                className="bg-cyan-500 h-full transition-all duration-300"
+                                style={{ width: `${(details.t / details.totalHours) * 100}%` }}
+                              ></div>
+                              <div 
+                                className="bg-purple-500 h-full transition-all duration-300"
+                                style={{ width: `${(details.tPrime / details.totalHours) * 100}%` }}
+                              ></div>
+                            </div>
+                            <div className="flex justify-between text-[8px] text-[#9a7a4a] leading-none pt-0.5">
+                              <span>Tổng ngày: {details.totalHours}h</span>
+                              <span className="font-bold text-yellow-400">m' = {details.mPrime}%</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       <div className="bg-[#22170e] p-2 border border-[#c8881a]/10 rounded text-[9px] text-[#c4a870] grid grid-cols-2 gap-x-2 gap-y-1">
                         <div>Tiến độ: <span className="font-bold text-yellow-400">{
@@ -959,7 +1032,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
                   {/* Realtime Click hint */}
                   <div className="text-[10px] text-[#c4a870] border border-dashed border-[#c8881a]/30 p-2 rounded animate-bounce">
                     🎯 NHANH TAY NHẤP CHUỘT: <br/>
-                    🐞 (Đập Bug +Progress) | ☕ (Cafe -Bất mãn) | 💰 (Giật Thặng dư)
+                    🐞 (Đập Bug +Progress) | ☕ (Cafe -Bất mãn)
                   </div>
 
                   <div className="w-full bg-neutral-900 h-2 border border-neutral-700 rounded-full overflow-hidden">
@@ -995,60 +1068,80 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
               )}
 
               {/* Economic stats grid */}
-              <div className="grid grid-cols-2 gap-2 text-[10px]">
+              <div className="grid grid-cols-2 gap-1.5 text-[10px]">
                 
                 {/* T */}
-                <div className="bg-[#22170e] border border-[#c8881a]/15 p-2 rounded relative flex flex-col justify-between">
+                <div className="bg-[#22170e] border border-[#c8881a]/15 p-1.5 rounded relative flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[#9a7a4a] font-bold">VỐN TƯ BẢN (T)</span>
+                    <span className="text-[#9a7a4a] font-bold">VỐN ĐẦU TƯ (T)</span>
                     <button onClick={() => setActiveTooltip("T")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
                   </div>
                   <div className="text-xs font-black text-yellow-400">${stats.initial_t.toLocaleString()}</div>
-                  <div className="text-[8px] text-[#9a7a4a] mt-0.5">T = c + v</div>
+                  <div className="text-[8px] text-[#9a7a4a] leading-none">T = c + v</div>
                 </div>
 
-                {/* t */}
-                <div className="bg-[#22170e] border border-[#c8881a]/15 p-2 rounded relative flex flex-col justify-between">
+                {/* H */}
+                <div className="bg-[#22170e] border border-[#c8881a]/15 p-1.5 rounded relative flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[#9a7a4a] font-bold text-purple-400">THẶNG DƯ (t)</span>
-                    <button onClick={() => setActiveTooltip("t")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
+                    <span className="text-[#9a7a4a] font-bold text-orange-400">GIÁ TRỊ HÀNG HÓA (H)</span>
+                    <button onClick={() => setActiveTooltip("H")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
                   </div>
-                  <div className="text-xs font-black text-purple-400">${Math.round(stats.surplus).toLocaleString()}</div>
-                  <div className="text-[8px] text-[#9a7a4a] mt-0.5">Giá trị bóc lột thặng dư</div>
+                  <div className="text-xs font-black text-orange-400">${Math.round(stats.c_spent + stats.v_spent + stats.surplus).toLocaleString()}</div>
+                  <div className="text-[8px] text-[#9a7a4a] leading-none">H = c_spent + v_spent + t</div>
                 </div>
 
                 {/* c */}
-                <div className="bg-[#22170e] border border-[#c8881a]/15 p-2 rounded relative flex flex-col justify-between">
+                <div className="bg-[#22170e] border border-[#c8881a]/15 p-1.5 rounded relative flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-0.5">
                     <span className="text-blue-400 font-bold">MÁY MÓC (c)</span>
                     <button onClick={() => setActiveTooltip("c")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
                   </div>
                   <div className="text-xs font-black text-blue-400">${stats.c_capital.toLocaleString()}</div>
-                  <div className="text-[8px] text-[#9a7a4a] mt-0.5">Khấu hao: ${stats.c_spent.toLocaleString()}</div>
+                  <div className="text-[8px] text-[#9a7a4a] leading-none">Khấu hao: ${stats.c_spent.toLocaleString()}</div>
                 </div>
 
                 {/* v */}
-                <div className="bg-[#22170e] border border-[#c8881a]/15 p-2 rounded relative flex flex-col justify-between">
+                <div className="bg-[#22170e] border border-[#c8881a]/15 p-1.5 rounded relative flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-0.5">
                     <span className="text-red-400 font-bold">QUỸ LƯƠNG (v)</span>
                     <button onClick={() => setActiveTooltip("v")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
                   </div>
                   <div className="text-xs font-black text-red-400">${stats.v_capital.toLocaleString()}</div>
-                  <div className="text-[8px] text-[#9a7a4a] mt-0.5">Đã trả: ${stats.v_spent.toLocaleString()}</div>
+                  <div className="text-[8px] text-[#9a7a4a] leading-none">Đã trả: ${stats.v_spent.toLocaleString()}</div>
                 </div>
 
-                {/* H */}
-                <div className="bg-[#22170e] border border-[#c8881a]/15 p-2 rounded relative flex flex-col justify-between col-span-2">
+                {/* m' */}
+                <div className="bg-[#22170e] border border-[#c8881a]/15 p-1.5 rounded relative flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-orange-400 font-bold">GIÁ TRỊ HÀNG HÓA (H) = {stats.c_spent.toLocaleString()}c + {stats.v_spent.toLocaleString()}v + {Math.round(stats.surplus).toLocaleString()}t</span>
-                    <button onClick={() => setActiveTooltip("H")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
+                    <span className="text-emerald-400 font-bold">TỶ SUẤT THẶNG DƯ (m')</span>
+                    <button onClick={() => setActiveTooltip("m_prime")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
                   </div>
-                  <div className="text-xs font-black text-orange-400">
-                    ${Math.round(stats.c_spent + stats.v_spent + stats.surplus).toLocaleString()}
+                  <div className="text-xs font-black text-emerald-400">{stats.m_prime > 0 ? stats.m_prime : 100}%</div>
+                  <div className="text-[8px] text-[#9a7a4a] leading-none">Trình độ bóc lột (t'/t)</div>
+                </div>
+
+                {/* M */}
+                <div className="bg-[#22170e] border border-[#c8881a]/15 p-1.5 rounded relative flex flex-col justify-between">
+                  <div className="flex items-center justify-between mb-0.5">
+                    <span className="text-pink-400 font-bold">KHỐI LƯỢNG M HÀNG THÁNG</span>
+                    <button onClick={() => setActiveTooltip("M")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
                   </div>
+                  <div className="text-xs font-black text-pink-400">${Math.round(stats.mass_surplus).toLocaleString()}</div>
+                  <div className="text-[8px] text-[#9a7a4a] leading-none">M = m' * v_tháng</div>
+                </div>
+
+                {/* t */}
+                <div className="bg-[#2a1725] border border-purple-500/30 p-2 rounded relative flex flex-col justify-between col-span-2 shadow-inner">
+                  <div className="flex items-center justify-between mb-0.5">
+                    <span className="text-purple-300 font-bold text-xs uppercase">Tổng giá trị thặng dư tích lũy (t)</span>
+                    <button onClick={() => setActiveTooltip("t")} className="text-[#c8881a] hover:text-yellow-300">💡</button>
+                  </div>
+                  <div className="text-base font-black text-purple-300">${Math.round(stats.surplus).toLocaleString()}</div>
+                  <p className="text-[8px] text-purple-400 italic leading-none mt-0.5">Nguồn gốc duy nhất: Từ hao phí lao động sống của công nhân</p>
                 </div>
 
               </div>
+
             </div>
 
             {/* Active Logs Panel */}

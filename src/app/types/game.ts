@@ -13,6 +13,8 @@ export interface GameStats {
   initial_t: number;           // Initial Total Capital (T)
   initial_c: number;           // Initial Constant Capital (c)
   initial_v: number;           // Initial Variable Capital (v)
+  m_prime: number;             // Current month's Rate of Surplus Value (m') in %
+  mass_surplus: number;        // Current month's Mass of Surplus Value (M)
 }
 
 export interface LogEntry {

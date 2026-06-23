@@ -31,6 +31,8 @@ export function StartScreen({ onStart }: StartScreenProps) {
       initial_t: totalCapital,
       initial_c: c_capital,
       initial_v: v_capital,
+      m_prime: 0,
+      mass_surplus: 0,
     };
 
     onStart(companyName, initialStats);
@@ -68,44 +70,51 @@ export function StartScreen({ onStart }: StartScreenProps) {
         {showRules ? (
           <div className="space-y-3 animate-fadeIn">
             <h2 className="text-base font-bold text-[#c8881a] border-b-2 border-[#c8881a]/30 pb-1 flex items-center gap-2">
-              <BookOpen size={16} /> QUY LUẬT KINH TẾ (LÝ THUYẾT MARX)
+              <BookOpen size={16} /> BẢN CHẤT GIÁ TRỊ THẶNG DƯ (C. MÁC)
             </h2>
-            <div className="text-sm space-y-2 leading-relaxed text-[#c4a870] max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar">
-              <p>
-                Chào mừng bạn đến với mô phỏng khởi nghiệp thực tế. Trong 6 tháng, bạn phải hoàn thành dự án phần mềm đạt <strong>100% tiến độ</strong> để thương mại hóa sản phẩm.
+            <div className="text-xs space-y-3 leading-relaxed text-[#c4a870] max-h-[45vh] overflow-y-auto pr-2 custom-scrollbar">
+              <p className="text-justify">
+                Chào mừng bạn đến với mô phỏng khởi nghiệp thực tế. Ở đây, bạn đóng vai nhà tư bản quản lý doanh nghiệp trong 6 tháng. Mục tiêu là hoàn thành dự án phần mềm đạt <strong>100% tiến độ</strong> bằng cách bóc lột giá trị thặng dư hiệu quả.
               </p>
-              <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
-                <span className="text-[#c8881a] font-bold">1. Công thức lưu thông: T – H – T'</span>
-                <p className="text-xs mt-1">
-                  Bạn bắt đầu với Vốn ban đầu ($T$). Bạn dùng số tiền này để mua máy móc ($c$) và thuê công nhân ($v$).
-                  Khi dự án hoàn thành, bạn bán hàng hóa ($H$) để thu về số tiền lớn hơn ($T' = T + t$), trong đó $t$ là giá trị thặng dư bóc lột được.
-                </p>
+              
+              <div className="p-2.5 bg-[#2a1e10] border border-[#c8881a]/25 rounded">
+                <span className="text-[#c8881a] font-bold block mb-1">1. BẢN CHẤT KINH TẾ - XÃ HỘI</span>
+                <ul className="list-disc list-inside space-y-1 text-[11px] text-yellow-100/90">
+                  <li><strong className="text-yellow-400">Nguồn gốc:</strong> Giá trị thặng dư là kết quả hao phí sức lao động sống của công nhân. Nó được tạo ra bởi <strong>lao động sống của con người (v)</strong> chứ không phải do máy móc (c) sinh ra.</li>
+                  <li><strong className="text-yellow-400">Quan hệ giai cấp:</strong> Nhà tư bản làm giàu nhờ thuê mướn và sử dụng sức lao động của công nhân làm thuê để tích lũy tư bản.</li>
+                  <li><strong className="text-yellow-400">Tính chất bóc lột:</strong> Dù về mặt kinh tế, nhà tư bản không vi phạm luật trao đổi ngang giá (trả đúng giá trị hàng hóa sức lao động qua lương), nhưng về mặt xã hội, đó là sự bất công khi nhà tư bản không ngừng giàu lên từ sức lao động của người làm thuê.</li>
+                  <li><strong className="text-yellow-400">Bối cảnh hiện đại:</strong> Quan hệ bóc lột này vẫn tồn tại dưới những hình thức tinh vi và "văn minh" hơn (áp lực làm việc ngoài giờ, tối ưu hóa năng suất bằng công nghệ/AI...).</li>
+                </ul>
               </div>
 
-              <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
-                <span className="text-[#c8881a] font-bold">2. Tư bản bất biến (Constant Capital - c)</span>
-                <p className="text-xs mt-1">
-                  Là tiền mua máy móc, thuê server, văn phòng. Giá trị của máy móc chỉ hao mòn và chuyển dịch nguyên vẹn vào sản phẩm, <strong>không đẻ ra giá trị mới</strong>. Dùng quỹ này để **Nâng cấp AI** tăng hiệu suất.
-                </p>
+              <div className="p-2.5 bg-[#2a1e10] border border-[#c8881a]/25 rounded">
+                <span className="text-[#c8881a] font-bold block mb-1">2. THƯỚC ĐO LƯỢNG GIÁ TRỊ THẶNG DƯ</span>
+                <ul className="list-disc list-inside space-y-1 text-[11px] text-yellow-100/90">
+                  <li>
+                    <strong className="text-yellow-400">Tỷ suất giá trị thặng dư (m'):</strong> Phản ánh trình độ khai thác (bóc lột) sức lao động làm thuê.
+                    <div className="my-1 pl-3 font-mono text-cyan-400 text-center">
+                      m' = (m / v) x 100% = (t' / t) x 100%
+                    </div>
+                    (m: giá trị thặng dư, v: tư bản khả biến; t: thời gian lao động tất yếu, t': thời gian lao động thặng dư).
+                  </li>
+                  <li>
+                    <strong className="text-yellow-400">Khối lượng giá trị thặng dư (M):</strong> Phản ánh quy mô giá trị thặng dư thu được.
+                    <div className="my-1 pl-3 font-mono text-cyan-400 text-center">
+                      M = m' x V
+                    </div>
+                    (V: tổng tư bản khả biến - tổng quỹ lương).
+                  </li>
+                </ul>
               </div>
 
-              <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded">
-                <span className="text-[#c8881a] font-bold">3. Tư bản khả biến (Variable Capital - v)</span>
-                <p className="text-xs mt-1">
-                  Là tiền trả lương cho nhân viên. Sức lao động của con người có khả năng tạo ra một lượng giá trị <strong>lớn hơn giá trị của chính nó</strong>. Đây là nguồn duy nhất sinh ra **Giá trị thặng dư (t)**.
-                </p>
-              </div>
-
-              <div className="p-3 bg-[#2a1e10] border border-[#c8881a]/20 rounded text-red-400">
-                <span className="font-bold">⚠️ RỦI RO ĐÌNH CÔNG & PHÁ SẢN</span>
-                <p className="text-xs mt-1">
-                  Nếu bạn ép OT quá đà, thanh **Bất mãn** đạt 100%, nhân viên sẽ **Đình công**. Tiến độ tháng đó sẽ về 0% nhưng bạn vẫn phải trả chi phí duy trì. Nếu hết quỹ lương ($v$) hoặc quỹ máy móc ($c$), bạn sẽ phá sản!
-                </p>
+              <div className="p-2.5 bg-[#170f0a] border border-blue-900/30 rounded text-[11px]">
+                <span className="text-blue-400 font-bold block mb-0.5">ℹ️ TƯ BẢN BẤT BIẾN (c) VS TƯ BẢN KHẢ BIẾN (v)</span>
+                Tư bản bất biến ($c$: máy móc, server, AI) chỉ dịch chuyển giá trị cũ chứ không tự sinh ra thặng dư. Tư bản khả biến ($v$: quỹ lương) dùng thuê sức lao động - nguồn gốc duy nhất tạo ra thặng dư ($t$).
               </div>
             </div>
             <button
               onClick={() => setShowRules(false)}
-              className="w-full mt-4 py-2 border-2 border-[#c8881a] hover:bg-[#c8881a]/10 active:bg-[#c8881a]/20 transition-all font-bold text-xs uppercase"
+              className="w-full mt-2 py-2 border-2 border-[#c8881a] hover:bg-[#c8881a]/10 active:bg-[#c8881a]/20 transition-all font-bold text-xs uppercase"
             >
               Quay lại thiết lập vốn
             </button>

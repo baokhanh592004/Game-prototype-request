@@ -20,6 +20,8 @@ export default function App() {
     initial_t: 100000,
     initial_c: 40000,
     initial_v: 60000,
+    m_prime: 0,
+    mass_surplus: 0,
   });
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [history, setHistory] = useState<any[]>([]);

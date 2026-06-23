@@ -45,7 +45,7 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen bg-background text-foreground"
+      className="h-screen overflow-hidden bg-background text-foreground"
       style={{ fontFamily: "monospace" }}
     >
       {phase === "start" && (

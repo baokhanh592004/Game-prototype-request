@@ -37,7 +37,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#120c08] text-[#f4edd2] font-mono flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="h-screen bg-[#120c08] text-[#f4edd2] font-mono flex flex-col items-center justify-center p-3 relative overflow-hidden">
       {/* Scanline overlay for retro CRT effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_4px,3px_100%] pointer-events-none z-10"></div>
 
@@ -45,7 +45,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#c8881a]/10 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-red-950/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="w-full max-w-2xl bg-[#1e140d] border-4 border-[#c8881a] shadow-[0_0_30px_rgba(200,136,26,0.3)] rounded-lg p-6 md:p-8 z-20 relative">
+      <div className="w-full max-w-2xl bg-[#1e140d] border-4 border-[#c8881a] shadow-[0_0_30px_rgba(200,136,26,0.3)] rounded-lg p-4 z-20 relative">
         {/* Pixel Art Styled Border Corner Details */}
         <div className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-yellow-500"></div>
         <div className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-yellow-500"></div>
@@ -53,24 +53,24 @@ export function StartScreen({ onStart }: StartScreenProps) {
         <div className="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-yellow-500"></div>
 
         {/* Title Section */}
-        <div className="text-center mb-8">
-          <div className="inline-block px-3 py-1 bg-red-950 border-2 border-red-600 text-red-500 text-xs font-bold uppercase tracking-widest mb-3 animate-pulse">
+        <div className="text-center mb-4">
+          <div className="inline-block px-3 py-0.5 bg-red-950 border-2 border-red-600 text-red-500 text-xs font-bold uppercase tracking-widest mb-2 animate-pulse">
             Simulateur de Capitalisme
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#e8d5a8] via-[#c8881a] to-[#e8d5a8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] uppercase tracking-wider mb-2">
+          <h1 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#e8d5a8] via-[#c8881a] to-[#e8d5a8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] uppercase tracking-wider mb-1">
             Khởi Nghiệp Bóc Lột
           </h1>
-          <p className="text-xs md:text-sm text-[#9a7a4a] italic">
+          <p className="text-xs text-[#9a7a4a] italic">
             "Vốn không sinh ra từ hư vô, nó sinh ra từ mồ hôi của người khác."
           </p>
         </div>
 
         {showRules ? (
-          <div className="space-y-4 animate-fadeIn">
-            <h2 className="text-xl font-bold text-[#c8881a] border-b-2 border-[#c8881a]/30 pb-1 flex items-center gap-2">
-              <BookOpen size={20} /> QUY LUẬT KINH TẾ (LÝ THUYẾT MARX)
+          <div className="space-y-3 animate-fadeIn">
+            <h2 className="text-base font-bold text-[#c8881a] border-b-2 border-[#c8881a]/30 pb-1 flex items-center gap-2">
+              <BookOpen size={16} /> QUY LUẬT KINH TẾ (LÝ THUYẾT MARX)
             </h2>
-            <div className="text-sm space-y-3 leading-relaxed text-[#c4a870] max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="text-sm space-y-2 leading-relaxed text-[#c4a870] max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar">
               <p>
                 Chào mừng bạn đến với mô phỏng khởi nghiệp thực tế. Trong 6 tháng, bạn phải hoàn thành dự án phần mềm đạt <strong>100% tiến độ</strong> để thương mại hóa sản phẩm.
               </p>
@@ -111,7 +111,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
             </button>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Input Company Name */}
             <div className="flex flex-col gap-2">
               <label className="text-sm font-bold text-[#c8881a] flex items-center gap-1">
@@ -213,7 +213,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
         )}
 
         {/* Footer info */}
-        <div className="mt-8 text-center text-[10px] text-[#9a7a4a] border-t border-[#c8881a]/10 pt-4">
+        <div className="mt-3 text-center text-[10px] text-[#9a7a4a] border-t border-[#c8881a]/10 pt-2">
           Học viện Kinh tế học Antigravity - Thiết kế mô phỏng năm 2026
         </div>
       </div>

@@ -73,11 +73,11 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
   }
 
   return (
-    <div className="min-h-screen bg-[#120c08] text-[#f4edd2] font-mono flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="h-screen bg-[#120c08] text-[#f4edd2] font-mono flex flex-col items-center justify-center p-3 relative overflow-hidden">
       {/* Scanline CRT overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_4px,3px_100%] pointer-events-none z-10"></div>
 
-      <div className="w-full max-w-3xl bg-[#1e140d] border-4 border-[#c8881a] shadow-[0_0_40px_rgba(200,136,26,0.3)] rounded-lg p-6 md:p-8 z-20 relative">
+      <div className="w-full max-w-3xl bg-[#1e140d] border-4 border-[#c8881a] shadow-[0_0_40px_rgba(200,136,26,0.3)] rounded-lg p-4 z-20 relative flex flex-col max-h-full overflow-hidden">
         {/* Pixel corners */}
         <div className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-yellow-500"></div>
         <div className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-yellow-500"></div>
@@ -85,22 +85,22 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
         <div className="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-yellow-500"></div>
 
         {/* Title */}
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-black uppercase text-[#c8881a]">
-            BÁO CÁO KẾT QUẢ KHỞI NGHIỆP
+        <div className="text-center mb-3 flex-shrink-0">
+          <h1 className="text-2xl font-black uppercase text-[#c8881a]">
+            BÁO CÁO KẾT QUẢ KHỚI NGHIỆP
           </h1>
-          <p className="text-sm text-[#9a7a4a] uppercase tracking-wider mt-1">
+          <p className="text-xs text-[#9a7a4a] uppercase tracking-wider mt-0.5">
             DOANH NGHIỆP: {companyName}
           </p>
         </div>
 
         {/* Victory/Defeat Indicator Banner */}
-        <div className={`p-4 border-2 rounded mb-6 flex flex-col md:flex-row items-center gap-4 ${rankColor}`}>
+        <div className={`p-3 border-2 rounded mb-3 flex flex-col md:flex-row items-center gap-3 flex-shrink-0 ${rankColor}`}>
           <div className="flex-shrink-0 bg-[#120c08] p-2 border border-current rounded">
             {rankIcon}
           </div>
           <div>
-            <div className="text-lg font-black tracking-wider uppercase mb-1">{rankTitle}</div>
+            <div className="text-base font-black tracking-wider uppercase mb-0.5">{rankTitle}</div>
             <p className="text-xs text-[#c4a870] leading-relaxed">{rankDesc}</p>
           </div>
         </div>
@@ -141,7 +141,8 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
           </div>
         </div>
 
-        {/* Detailed Balance Sheet */}
+        {/* Scrollable content area */}
+        <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar pr-1 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           {/* Financial Breakdown */}
           <div className="bg-[#1a110a] border border-[#c8881a]/20 p-4 rounded">
@@ -247,12 +248,13 @@ export function ResultScreen({ companyName, stats, logs, history, onRestart }: R
             ))}
           </div>
         </div>
-
+        {/* End scrollable area */}
+        </div>
         {/* Restart Button */}
-        <div className="flex justify-center">
+        <div className="flex justify-center mt-3 flex-shrink-0">
           <button
             onClick={onRestart}
-            className="py-3 px-8 bg-gradient-to-r from-[#c8881a] to-[#b07310] hover:from-[#e8d5a8] hover:to-[#c8881a] text-[#120c08] hover:text-[#120c08] transition-all font-black text-sm uppercase flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(200,136,26,0.4)]"
+            className="py-2.5 px-8 bg-gradient-to-r from-[#c8881a] to-[#b07310] hover:from-[#e8d5a8] hover:to-[#c8881a] text-[#120c08] hover:text-[#120c08] transition-all font-black text-sm uppercase flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(200,136,26,0.4)]"
           >
             <RotateCcw size={16} /> Chơi Lại / Khởi Nghiệp Lại
           </button>

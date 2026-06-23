@@ -656,15 +656,15 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
   };
 
   return (
-    <div className="min-h-screen bg-[#120c08] text-[#f4edd2] font-mono flex flex-col p-4 relative overflow-hidden">
+    <div className="h-screen bg-[#120c08] text-[#f4edd2] font-mono flex flex-col p-2 relative overflow-hidden">
       {/* SCANLINE CRT EFFECT */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_4px,3px_100%] pointer-events-none z-10"></div>
 
       {/* Visual Workspace Wrapper (No Shake) */}
-      <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col gap-4 z-20">
+      <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col gap-2 z-20 min-h-0">
         
         {/* Top Header stats */}
-        <div className="bg-[#1e140d] border-2 border-[#c8881a] p-3 rounded flex flex-wrap items-center justify-between gap-4 shadow-md relative">
+        <div className="bg-[#1e140d] border-2 border-[#c8881a] px-3 py-2 rounded flex flex-wrap items-center justify-between gap-2 shadow-md relative flex-shrink-0">
           
           {/* Neon warning lamp if dissatisfaction is high */}
           {stats.dissatisfaction >= 75 && (
@@ -721,13 +721,13 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
         </div>
 
         {/* Mid grid content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1 min-h-0">
           
           {/* LEFT PANEL: The graphics visual workspace */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2 min-h-0">
             
             {/* Real-time Workspace Visualizer */}
-            <div className="flex-1 bg-[#1a110a] border-2 border-[#c8881a] rounded flex flex-col overflow-hidden relative min-h-[380px] shadow-lg">
+            <div className="flex-1 bg-[#1a110a] border-2 border-[#c8881a] rounded flex flex-col overflow-hidden relative min-h-0 shadow-lg">
               
               {/* Overlay for work session styles */}
               {activeEffectOverlay === "ot" && (
@@ -848,7 +848,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
           </div>
 
           {/* RIGHT PANEL: Mechanical Control Lever & Dashboard */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2 min-h-0">
             
             {/* THE MECHANICAL CONTROL LEVER CONSOLE */}
             <div className="bg-[#22170f] border-4 border-[#c8881a] shadow-[0_0_20px_rgba(200,136,26,0.2)] rounded p-4 relative">
@@ -974,7 +974,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
             </div>
 
             {/* MARXIAN VARIABLES DASHBOARD */}
-            <div className="bg-[#1e140d] border-2 border-[#c8881a] rounded p-4 shadow-lg relative flex flex-col">
+            <div className="bg-[#1e140d] border-2 border-[#c8881a] rounded p-3 shadow-lg relative flex flex-col flex-shrink-0">
               <h3 className="text-xs font-black text-[#c8881a] uppercase border-b border-[#c8881a]/20 pb-2 mb-3 flex items-center justify-between">
                 <span>BIỂU THỨC KINH TẾ CHÍNH TRỊ MARX</span>
                 <span className="text-[9px] text-[#9a7a4a] flex items-center gap-0.5 cursor-pointer" onClick={() => setActiveTooltip("T")}>
@@ -1052,7 +1052,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
             </div>
 
             {/* Active Logs Panel */}
-            <div className="bg-[#1e140d] border-2 border-[#c8881a] rounded p-3 flex-1 flex flex-col shadow-lg max-h-[160px]">
+            <div className="bg-[#1e140d] border-2 border-[#c8881a] rounded p-2 flex-1 flex flex-col shadow-lg min-h-0">
               <h3 className="text-[10px] font-bold text-[#9a7a4a] uppercase border-b border-[#c8881a]/20 pb-1 mb-1.5 flex items-center gap-1">
                 <MessageSquare size={12} /> Báo cáo lưu chuyển tư bản:
               </h3>

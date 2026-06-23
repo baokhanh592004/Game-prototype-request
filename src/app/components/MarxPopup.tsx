@@ -1,5 +1,8 @@
-import { motion } from "motion/react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { Lightbulb } from "lucide-react";
 import { Ornament } from "./Ornament";
+import { Choice } from "../types/game";
 
 interface MarxPopupProps {
   quote: string;
@@ -7,6 +10,7 @@ interface MarxPopupProps {
   isLastLevel: boolean;
   onContinue: () => void;
   currentScore: number;
+  correctChoice: Choice; // đáp án đúng để hiển thị
 }
 
 export function MarxPopup({
@@ -15,7 +19,10 @@ export function MarxPopup({
   isLastLevel,
   onContinue,
   currentScore,
+  correctChoice,
 }: MarxPopupProps) {
+  const [showAnswer, setShowAnswer] = useState(false);
+
   const headerText = "Cố Vấn Karl Marx";
   const headerAccent = isCorrect ? "text-emerald-400" : "text-red-400";
   const borderAccent = isCorrect ? "border-emerald-500/40" : "border-red-600/40";
@@ -83,19 +90,73 @@ export function MarxPopup({
           </p>
         </div>
 
+        {/* Answer reveal panel */}
+        <AnimatePresence>
+          {showAnswer && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: "easeInOut" }}
+              className="overflow-hidden"
+            >
+              <div className="mx-5 mb-4 rounded border border-emerald-500/30 bg-emerald-950/30 p-3">
+                <p
+                  className="text-emerald-400 text-xs font-bold mb-1.5 flex items-center gap-1.5"
+                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                >
+                  <Lightbulb size={12} />
+                  ĐÁP ÁN ĐÚNG [{correctChoice.id}]
+                </p>
+                <p
+                  className="text-emerald-300 text-sm font-semibold mb-1"
+                  style={{ fontFamily: "'Cinzel', serif" }}
+                >
+                  {correctChoice.label}
+                </p>
+                <p
+                  className="text-foreground/80 text-xs leading-relaxed"
+                  style={{ fontFamily: "'Lora', serif" }}
+                >
+                  {correctChoice.text}
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <Ornament className="px-5" />
 
         {/* Action */}
-        <div className="px-5 py-4 flex items-center justify-between">
-          <span
-            className="text-muted-foreground text-xs"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
-          >
-            Điểm tích lũy:{" "}
-            <span className="text-primary font-bold">
-              {isCorrect ? currentScore + 10 : currentScore}đ
+        <div className="px-5 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span
+              className="text-muted-foreground text-xs"
+              style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            >
+              Điểm:{" "}
+              <span className="text-primary font-bold">
+                {isCorrect ? currentScore + 10 : currentScore}đ
+              </span>
             </span>
-          </span>
+
+            {/* Nút xem đáp án - chỉ hiện khi trả lời sai */}
+            {!isCorrect && (
+              <button
+                onClick={() => setShowAnswer((v) => !v)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded border text-xs font-semibold transition-all ${
+                  showAnswer
+                    ? "border-emerald-500/60 bg-emerald-950/40 text-emerald-400"
+                    : "border-muted/40 bg-secondary/60 text-muted-foreground hover:border-emerald-500/40 hover:text-emerald-400"
+                }`}
+                style={{ fontFamily: "'JetBrains Mono', monospace" }}
+              >
+                <Lightbulb size={12} />
+                {showAnswer ? "Ẩn đáp án" : "Xem đáp án"}
+              </button>
+            )}
+          </div>
+
           <button
             onClick={onContinue}
             className="flex items-center gap-2 px-5 py-2.5 rounded border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-sm font-semibold"

@@ -4,9 +4,13 @@ import { Ornament } from "../components/Ornament";
 
 interface VictoryScreenProps {
   onRestart: () => void;
+  score: number;
+  maxScore: number;
 }
 
-export function VictoryScreen({ onRestart }: VictoryScreenProps) {
+export function VictoryScreen({ onRestart, score, maxScore }: VictoryScreenProps) {
+  const correctCount = score / 10;
+  const totalLevels = maxScore / 10;
   return (
     <motion.div
       key="victory"
@@ -70,9 +74,9 @@ export function VictoryScreen({ onRestart }: VictoryScreenProps) {
 
         <div className="grid grid-cols-3 gap-3 mb-8">
           {[
-            { label: "G", value: "500tr", desc: "Tổng giá trị" },
-            { label: "c+v", value: "300tr", desc: "Tư bản đầu tư" },
-            { label: "m", value: "200tr", desc: "Giá trị thặng dư" },
+            { label: "Đúng", value: `${correctCount}/${totalLevels}`, desc: "Câu trả lời đúng" },
+            { label: "Điểm", value: `${score}`, desc: "Điểm đạt được" },
+            { label: "Max", value: `${maxScore}`, desc: "Điểm tối đa" },
           ].map((stat) => (
             <div
               key={stat.label}

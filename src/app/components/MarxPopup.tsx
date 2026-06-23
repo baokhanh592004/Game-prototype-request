@@ -6,6 +6,7 @@ interface MarxPopupProps {
   isCorrect: boolean;
   isLastLevel: boolean;
   onContinue: () => void;
+  currentScore: number;
 }
 
 export function MarxPopup({
@@ -13,6 +14,7 @@ export function MarxPopup({
   isCorrect,
   isLastLevel,
   onContinue,
+  currentScore,
 }: MarxPopupProps) {
   const headerText = "Cố Vấn Karl Marx";
   const headerAccent = isCorrect ? "text-emerald-400" : "text-red-400";
@@ -22,13 +24,10 @@ export function MarxPopup({
     ? "bg-emerald-900/60 border-emerald-500/40"
     : "bg-red-900/60 border-red-600/40";
 
-  const btnText = isCorrect
-    ? isLastLevel
-      ? "🏆 Xem kết quả"
-      : "Tiếp tục →"
-    : "Xem kết quả →";
+  // Luôn cho qua câu tiếp theo, chỉ "Xem kết quả" ở câu cuối
+  const btnText = isLastLevel ? "🏆 Xem kết quả" : "Tiếp tục →";
 
-  const verdict = isCorrect ? "✦ Chính xác! ✦" : "✗ Sai rồi!";
+  const verdict = isCorrect ? "✦ Chính xác! +10đ ✦" : "✗ Sai rồi! +0đ";
 
   return (
     <motion.div
@@ -87,7 +86,16 @@ export function MarxPopup({
         <Ornament className="px-5" />
 
         {/* Action */}
-        <div className="px-5 py-4 flex justify-end">
+        <div className="px-5 py-4 flex items-center justify-between">
+          <span
+            className="text-muted-foreground text-xs"
+            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+          >
+            Điểm tích lũy:{" "}
+            <span className="text-primary font-bold">
+              {isCorrect ? currentScore + 10 : currentScore}đ
+            </span>
+          </span>
           <button
             onClick={onContinue}
             className="flex items-center gap-2 px-5 py-2.5 rounded border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-sm font-semibold"

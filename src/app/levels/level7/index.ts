@@ -17,23 +17,25 @@ export const level7: Level = {
     {
       id: "A",
       label: "50%",
-      text: "m' = 4/8 × 100% = 50%  (chia cho tổng thời gian — sai công thức)",
+      text: "m' = TG thặng dư / Tổng TG × 100%",
       Icon: Clock,
     },
     {
       id: "B",
       label: "100%",
-      text: "m' = TG thặng dư / TG tất yếu × 100% = 4/4 × 100% = 100%",
+      text: "m' = TG thặng dư / TG tất yếu × 100%",
       Icon: Clock,
     },
     {
       id: "C",
       label: "200%",
-      text: "m' = 8/4 × 100% = 200%  (chia ngược — sai công thức)",
+      text: "m' = Tổng TG / TG thặng dư × 100%",
       Icon: Clock,
     },
   ],
   correct: "B",
   marxQuote:
     "Mức bóc lột là 100%! Nghĩa là cứ 1 giờ công nhân làm cho bản thân họ thì họ phải làm không công 1 giờ cho bạn. Công thức đúng: m' = Thời gian LĐ thặng dư ÷ Thời gian LĐ tất yếu × 100%.",
+  failQuote:
+    "Công thức tính tỷ suất giá trị thặng dư là: m' = Thời gian lao động thặng dư ÷ Thời gian lao động tất yếu × 100%. Đừng chia cho tổng thời gian hay chia ngược! m' = 4 ÷ 4 × 100% = 100%. Hãy tính toán lại thật kỹ!",
 };

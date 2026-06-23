@@ -24,4 +24,6 @@ export const level3: Level = {
   correct: "B",
   marxQuote:
     "Đúng vậy! Sức lao động chỉ trở thành hàng hóa khi người lao động đáp ứng đủ 2 điều kiện: Tự do thân thể để có quyền bán nó, và hoàn toàn trắng tay về tư liệu sản xuất để buộc phải đi làm thuê.",
+  failQuote:
+    "Nhầm to! Những người thợ độc lập có tư liệu sản xuất sẽ tự làm và bán sản phẩm của họ chứ không rảnh rỗi bán sức lao động cho bạn! Sức lao động chỉ thành hàng hóa khi người ta không còn gì để tự sản xuất.",
 };

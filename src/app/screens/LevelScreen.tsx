@@ -131,7 +131,11 @@ export function LevelScreen({
       <AnimatePresence>
         {showMarx && (
           <MarxPopup
-            quote={level.marxQuote}
+            quote={
+              isCorrect
+                ? level.marxQuote
+                : (level.failQuote ?? level.marxQuote)
+            }
             isCorrect={isCorrect}
             isLastLevel={levelIndex === totalLevels - 1}
             onContinue={onContinue}

@@ -30,4 +30,6 @@ export const level1: Level = {
   correct: "B",
   marxQuote:
     "Chính xác! Nếu chọn A, tiền sẽ biến mất vào tiêu dùng. Nếu chọn C, tiền chỉ nằm chết một chỗ. Tiền chỉ thực sự biến thành Tư bản khi nó được ném vào quá trình sản xuất với mục đích mang về một lượng tiền lớn hơn. Chúng ta bắt đầu vòng quay: T — H — T'!",
+  failQuote:
+    "Sai lầm! Hành động này không tạo ra lợi nhuận — tiền của bạn sẽ sớm cạn kiệt hoặc đóng băng. Tiền chỉ biến thành Tư bản khi được đầu tư vào sản xuất để sinh lợi. Bạn chưa thể trở thành nhà tư bản!",
 };

@@ -17,23 +17,25 @@ export const level6: Level = {
     {
       id: "A",
       label: "200 triệu",
-      text: "Chỉ tính tiền thuê công nhân — đây là tư bản khả biến (v), không phải bất biến",
+      text: "Chỉ tính tiền thuê công nhân",
       Icon: Calculator,
     },
     {
       id: "B",
       label: "400 triệu",
-      text: "c = Nhà xưởng + Nguyên liệu = 300 + 100 = 400 triệu",
+      text: "c = Nhà xưởng + Nguyên liệu = 300 + 100",
       Icon: Calculator,
     },
     {
       id: "C",
       label: "600 triệu",
-      text: "Tổng toàn bộ chi phí: 300 + 100 + 200 = 600 triệu",
+      text: "Tổng toàn bộ chi phí đầu tư",
       Icon: Calculator,
     },
   ],
   correct: "B",
   marxQuote:
     "Hãy nhớ kỹ: Nhà xưởng, máy móc (c) chỉ chuyển nguyên vẹn giá trị cũ của chúng vào sản phẩm mới chứ không tự lớn lên. Chỉ có tiền thuê lao động (v) mới biến đổi về lượng, sinh ra giá trị thặng dư thông qua lao động của công nhân!",
+  failQuote:
+    "Sai rồi! Bạn đã nhầm lẫn giữa tư bản bất biến (c) và tư bản khả biến (v). Tư bản bất biến gồm: nhà xưởng + nguyên liệu = 300 + 100 = 400 triệu. Tiền thuê công nhân 200 triệu là tư bản khả biến (v) — thứ duy nhất tự tạo ra giá trị mới!",
 };

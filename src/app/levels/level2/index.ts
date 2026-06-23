@@ -24,4 +24,6 @@ export const level2: Level = {
   correct: "B",
   marxQuote:
     "Tỉnh táo đấy! Rất nhiều người lầm tưởng mua bán ở chợ tạo ra sự giàu có. Nhưng lưu thông thuần túy chỉ chuyển tiền từ túi người này sang túi người khác mà thôi. Bí mật ở đây là bạn phải mua được một loại hàng hóa đặc biệt: Hàng hóa sức lao động!",
+  failQuote:
+    "Lưu thông không tự sinh ra giá trị! Bạn có thể lừa được một vài người nhưng tổng giá trị xã hội không tăng lên. Cuối cùng bạn vẫn tay trắng. Hãy tìm loại hàng hóa đặc biệt có thể tự tạo ra giá trị mới!",
 };

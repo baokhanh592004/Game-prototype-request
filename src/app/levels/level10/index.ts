@@ -32,4 +32,6 @@ export const level10: Level = {
   correct: "A",
   marxQuote:
     "Chúc mừng Chủ xưởng may tài ba! Bạn đã hiểu trọn vẹn quá trình vận động của tư bản — nguồn gốc của cải thực sự là từ sức lao động, và cách tái đầu tư tích lũy để duy trì nền sản xuất. Xưởng may của bạn sẽ trở thành một tập đoàn dệt may khổng lồ!",
+  failQuote:
+    "Sai lầm chết người! Ăn chơi và ép lương công nhân đến mức chết đói chỉ phá hủy sức sản xuất của xưởng. Nhà tư bản thực sự phải biết tái đầu tư giá trị thặng dư để tích lũy tư bản, mở rộng sản xuất và tạo ra nhiều giá trị thặng dư hơn trong tương lai!",
 };

@@ -135,7 +135,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
 
     // Apply immediate financial cost at start of month
     if (selectedMode === "ai") {
-      cSpent = Math.min(nextStats.c_capital, upgradeCost);
+      cSpent = upgradeCost;
       nextStats.c_capital -= cSpent;
       nextStats.c_spent += cSpent;
       newAiLevel += 1;
@@ -143,7 +143,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
     }
 
     // Pay wages for the month (both normal, OT, and AI modes pay salary v)
-    vSpent = Math.min(nextStats.v_capital, monthlySalaryCost);
+    vSpent = monthlySalaryCost;
     nextStats.v_capital -= vSpent;
     nextStats.v_spent += vSpent;
 
@@ -522,7 +522,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       setIsStriking(false);
 
       if (choiceId === "negotiate") {
-        const bonus = Math.min(updatedStats.v_capital, 15000);
+        const bonus = 15000;
         updatedStats.v_capital -= bonus;
         updatedStats.v_spent += bonus;
         updatedStats.dissatisfaction = 30;
@@ -538,7 +538,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       advanceMonth(updatedStats, logMsg, logType);
     } else if (activeEvent.id === "inflation") {
       if (choiceId === "agree_inflation") {
-        const cost = Math.min(updatedStats.v_capital, 15000);
+        const cost = 15000;
         updatedStats.v_capital -= cost;
         updatedStats.v_spent += cost;
         updatedStats.dissatisfaction = Math.max(0, updatedStats.dissatisfaction - 10);
@@ -553,7 +553,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       advanceMonth(updatedStats, logMsg, logType);
     } else if (activeEvent.id === "server_fire") {
       if (choiceId === "pay_repair") {
-        const cost = Math.min(updatedStats.c_capital, 15000);
+        const cost = 15000;
         updatedStats.c_capital -= cost;
         updatedStats.c_spent += cost;
         
@@ -588,7 +588,7 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
       addLog(latestLog, logType);
     }
 
-    const isBankrupt = nextStats.v_capital <= 0 || nextStats.c_capital <= 0;
+    const isBankrupt = nextStats.v_capital < 0 || nextStats.c_capital < 0;
     const isCompleted = nextStats.progress >= 99.5;
 
     if (currentMonth >= 6 || isBankrupt || isCompleted) {

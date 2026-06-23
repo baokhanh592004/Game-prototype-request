@@ -1,96 +1,75 @@
 import { useState } from "react";
-import { AnimatePresence } from "motion/react";
-
-import { Phase } from "./types/game";
-import { LEVELS } from "./levels";
+import { GamePhase, GameStats, LogEntry } from "./types/game";
 import { StartScreen } from "./screens/StartScreen";
-import { LevelScreen } from "./screens/LevelScreen";
-import { GameOverScreen } from "./screens/GameOverScreen";
-import { VictoryScreen } from "./screens/VictoryScreen";
-
-const PASS_SCORE = 60; // Ngưỡng điểm để thắng (trên 10 câu, mỗi câu 10đ)
+import { GameScreen } from "./screens/GameScreen";
+import { ResultScreen } from "./screens/ResultScreen";
 
 export default function App() {
-  const [phase, setPhase] = useState<Phase>("start");
-  const [levelIndex, setLevelIndex] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [showMarx, setShowMarx] = useState(false);
-  const [score, setScore] = useState(0);
+  const [phase, setPhase] = useState<GamePhase>("start");
+  const [companyName, setCompanyName] = useState("VinaBócLột JSC");
+  const [stats, setStats] = useState<GameStats>({
+    month: 1,
+    progress: 0,
+    dissatisfaction: 10,
+    c_capital: 40000,
+    v_capital: 60000,
+    c_spent: 0,
+    v_spent: 0,
+    surplus: 0,
+    ai_level: 0,
+    initial_t: 100000,
+    initial_c: 40000,
+    initial_v: 60000,
+  });
+  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [history, setHistory] = useState<any[]>([]);
 
-  const level = LEVELS[levelIndex];
-  const isLastLevel = levelIndex === LEVELS.length - 1;
-  const isCorrect = selected !== null && selected === level.correct;
-
-  const handleChoice = (id: string) => {
-    if (selected !== null || showMarx) return;
-    setSelected(id);
-    setTimeout(() => setShowMarx(true), 350);
+  const handleStartGame = (name: string, initialStats: GameStats) => {
+    setCompanyName(name);
+    setStats(initialStats);
+    setLogs([]);
+    setHistory([]);
+    setPhase("playing");
   };
 
-  const handleContinue = () => {
-    // Cộng điểm nếu trả lời đúng
-    const newScore = isCorrect ? score + 10 : score;
-    if (isCorrect) setScore(newScore);
-
-    setShowMarx(false);
-
-    if (isLastLevel) {
-      // Câu cuối cùng: xét thắng hay thua dựa trên điểm
-      setTimeout(() => {
-        if (newScore >= PASS_SCORE) {
-          setPhase("victory");
-        } else {
-          setPhase("gameover");
-        }
-      }, 300);
-    } else {
-      // Luôn qua câu tiếp theo dù đúng hay sai
-      setTimeout(() => {
-        setLevelIndex((l) => l + 1);
-        setSelected(null);
-      }, 300);
-    }
+  const handleFinishGame = (finalStats: GameStats, finalLogs: LogEntry[], finalHistory: any[]) => {
+    setStats(finalStats);
+    setLogs(finalLogs);
+    setHistory(finalHistory);
+    setPhase("result");
   };
 
-  const restart = () => {
+  const handleRestart = () => {
     setPhase("start");
-    setLevelIndex(0);
-    setSelected(null);
-    setShowMarx(false);
-    setScore(0);
   };
 
   return (
     <div
       className="min-h-screen bg-background text-foreground"
-      style={{ fontFamily: "'Lora', serif" }}
+      style={{ fontFamily: "monospace" }}
     >
-      <AnimatePresence mode="wait">
-        {phase === "start" && <StartScreen key="start" onStart={() => setPhase("playing")} />}
+      {phase === "start" && (
+        <StartScreen onStart={handleStartGame} />
+      )}
 
-        {phase === "playing" && (
-          <LevelScreen
-            key={`level-${levelIndex}`}
-            level={level}
-            levelIndex={levelIndex}
-            totalLevels={LEVELS.length}
-            selected={selected}
-            onChoice={handleChoice}
-            showMarx={showMarx}
-            isCorrect={isCorrect}
-            onContinue={handleContinue}
-            score={score}
-          />
-        )}
+      {phase === "playing" && (
+        <GameScreen
+          companyName={companyName}
+          initialStats={stats}
+          onFinish={handleFinishGame}
+        />
+      )}
 
-        {phase === "gameover" && (
-          <GameOverScreen key="gameover" onRestart={restart} score={score} maxScore={LEVELS.length * 10} />
-        )}
-
-        {phase === "victory" && (
-          <VictoryScreen key="victory" onRestart={restart} score={score} maxScore={LEVELS.length * 10} />
-        )}
-      </AnimatePresence>
+      {phase === "result" && (
+        <ResultScreen
+          companyName={companyName}
+          stats={stats}
+          logs={logs}
+          history={history}
+          onRestart={handleRestart}
+        />
+      )}
     </div>
   );
 }
+

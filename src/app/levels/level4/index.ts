@@ -24,4 +24,6 @@ export const level4: Level = {
   correct: "B",
   marxQuote:
     "Rất khoa học! Giá trị của hàng hóa sức lao động cũng giống như mọi hàng hóa khác — được đo bằng thời gian lao động xã hội cần thiết để sản xuất và tái sản xuất ra nó. Tức là chi phí nuôi sống bản thân và gia đình người công nhân.",
+  failQuote:
+    "Kinh doanh không phải là làm từ thiện hay ngẫu hứng! Trả lương quá cao bạn sẽ lỗ, trả quá thấp họ sẽ chết đói và không ai làm cho bạn. Giá trị sức lao động có quy luật riêng của nó — không thể tùy tiện!",
 };

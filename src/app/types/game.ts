@@ -18,5 +18,6 @@ export interface Level {
   question?: string;
   choices: Choice[];
   correct: string;
-  marxQuote: string;
+  marxQuote: string;   // Hiển thị khi trả lời ĐÚNG
+  failQuote?: string;  // Hiển thị khi trả lời SAI (nếu không có, dùng marxQuote)
 }

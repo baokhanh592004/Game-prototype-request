@@ -32,4 +32,6 @@ export const level9: Level = {
   correct: "C",
   marxQuote:
     "Tuyệt vời! Giá trị thặng dư siêu ngạch là hình thái biến tướng của giá trị thặng dư tương đối. Nó là động lực mạnh mẽ nhất thúc đẩy các nhà tư bản không ngừng cải tiến kỹ thuật, làm cho lực lượng sản xuất xã hội phát triển vượt bậc!",
+  failQuote:
+    "Phần lợi nhuận trội hơn do năng suất cá biệt của xưởng cao hơn năng suất xã hội bình quân — trước khi đối thủ kịp bắt chước — không được gọi đơn thuần là tuyệt đối hay tương đối. Đây là Giá trị thặng dư SIÊU NGẠCH, hình thái cao nhất của tương đối!",
 };

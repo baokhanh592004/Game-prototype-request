@@ -25,4 +25,6 @@ export const level8: Level = {
   correct: "B",
   marxQuote:
     "Chính xác! Ép giờ làm là phương pháp cổ điển — Giá trị thặng dư Tuyệt đối (kéo dài ngày lao động). Dùng công nghệ rút ngắn thời gian tất yếu là phương pháp hiện đại — Giá trị thặng dư Tương đối. Hãy cẩn thận, ép giờ quá mức công nhân sẽ đình công đấy!",
+  failQuote:
+    "Bạn đã nhầm lẫn các khái niệm cơ bản nhất! Phương án ép thêm giờ làm vật lý (PA1) gọi là Tuyệt đối — tăng tổng thời gian lao động. Phương án dùng công nghệ rút ngắn thời gian tất yếu (PA2) gọi là Tương đối — không cần thêm giờ mà vẫn tăng thặng dư!",
 };

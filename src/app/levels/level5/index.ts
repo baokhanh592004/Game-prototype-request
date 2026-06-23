@@ -17,23 +17,25 @@ export const level5: Level = {
     {
       id: "A",
       label: "30 triệu",
-      text: "G = c + v + m  →  100 = 50 + 20 + m  →  m = 30 triệu",
+      text: "Dùng công thức G = c + v + m để tính m",
       Icon: Calculator,
     },
     {
       id: "B",
       label: "50 triệu",
-      text: "Lấy doanh thu trừ chi phí máy móc: 100 – 50 = 50 triệu",
+      text: "Lấy doanh thu trừ chi phí máy móc",
       Icon: Calculator,
     },
     {
       id: "C",
       label: "80 triệu",
-      text: "Lấy doanh thu trừ tiền lương: 100 – 20 = 80 triệu",
+      text: "Lấy doanh thu trừ tiền lương",
       Icon: Calculator,
     },
   ],
   correct: "A",
   marxQuote:
     "Nhìn thấy 30 triệu dôi ra đó chứ? Đó chính là phần lao động không công của công nhân bị bạn chiếm giữ. Giá trị thặng dư xuất hiện rồi! Công thức: G = c + v + m → 100 = 50 + 20 + 30.",
+  failQuote:
+    "Tính toán sai rồi Chủ xưởng! Hãy xem lại công thức G = c + v + m để thấy dòng tiền đi về đâu. G = 100 triệu, c = 50 triệu, v = 20 triệu → m = 100 - 50 - 20 = 30 triệu. Đừng nhầm lẫn các khoản chi phí!",
 };

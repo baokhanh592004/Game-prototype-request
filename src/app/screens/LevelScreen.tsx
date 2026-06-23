@@ -16,6 +16,7 @@ interface LevelScreenProps {
   showMarx: boolean;
   isCorrect: boolean;
   onContinue: () => void;
+  score: number;
 }
 
 export function LevelScreen({
@@ -27,6 +28,7 @@ export function LevelScreen({
   showMarx,
   isCorrect,
   onContinue,
+  score,
 }: LevelScreenProps) {
   const storyLines = level.story.split("\n\n");
 
@@ -43,6 +45,12 @@ export function LevelScreen({
       <div className="border-b border-border px-5 py-3 flex items-center gap-4">
         <Factory size={16} className="text-primary shrink-0" />
         <ProgressBar current={levelIndex + 1} total={totalLevels} />
+        <span
+          className="text-primary font-bold text-xs shrink-0 border border-primary/40 rounded px-2 py-0.5 bg-primary/10"
+          style={{ fontFamily: "'JetBrains Mono', monospace" }}
+        >
+          {score}đ
+        </span>
       </div>
 
       {/* Scrollable content */}
@@ -123,10 +131,15 @@ export function LevelScreen({
       <AnimatePresence>
         {showMarx && (
           <MarxPopup
-            quote={level.marxQuote}
+            quote={
+              isCorrect
+                ? level.marxQuote
+                : (level.failQuote ?? level.marxQuote)
+            }
             isCorrect={isCorrect}
             isLastLevel={levelIndex === totalLevels - 1}
             onContinue={onContinue}
+            currentScore={score}
           />
         )}
       </AnimatePresence>

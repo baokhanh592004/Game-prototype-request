@@ -927,8 +927,8 @@ export function GameScreen({ companyName, initialStats, onFinish }: GameScreenPr
                           selectedMode === "ot" ? `+${(30 + stats.ai_level * 8).toFixed(1)}%` : `+${(16.6 + (stats.ai_level + 1) * 8).toFixed(1)}%`
                         }</span></div>
                         <div>Bất mãn: <span className={`font-bold ${selectedMode === "ot" ? "text-red-400" : "text-green-400"}`}>{
-                          selectedMode === "normal" ? "-12%" :
-                          selectedMode === "ot" ? "+25%" : "-5%"
+                          selectedMode === "normal" ? "-8%" :
+                          selectedMode === "ot" ? "+35%" : "-3%"
                         }</span></div>
                         <div>Vốn c: <span className="font-bold text-blue-400">{
                           selectedMode === "ai" ? `-$${Math.round(stats.initial_c * 0.30).toLocaleString()}` : "$0"

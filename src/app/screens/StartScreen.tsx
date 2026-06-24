@@ -223,7 +223,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
 
         {/* Footer info */}
         <div className="mt-3 text-center text-[10px] text-[#9a7a4a] border-t border-[#c8881a]/10 pt-2">
-          Học viện Kinh tế học Antigravity - Thiết kế mô phỏng năm 2026
+          NHÓM 1 (Bảo Khánh + Mai Anh + Lưu Kiệt) - Thiết kế mô phỏng năm 2026
         </div>
       </div>
     </div>
